@@ -34,6 +34,114 @@
             <div class="feed-preview" id="cveFeed">
                 <div class="feed-header">Latest Vulnerabilities</div>
     
+                <div class="cve-entry" data-cve-id="CVE-2026-138406" data-description="psqlodbc uses pgenlist.dll, which is installed with the driver, for msdtc enlistment. it loads the dll the first time an application enlists. on builds made with visual c++ 14 or later, it loaded the dll by name, not by its path. windows then searched the application's directory, the current directory and the directories on path, and none of them is where the driver installs pgenlist.dll.
+
+so another local user who could write to one of those directories could put their own pgenlist.dll there. the next time the application enlisted in msdtc, that dll's code ran in the application, under the application's account. on a server, that account can have more privileges than the attacker's own.
+
+an application that never sets sql_attr_enlist_in_dtc does not load pgenlist.dll and is unaffected. only the windows builds of the driver use pgenlist.dll.
+
+versions up to and including psqlodbc 18.00.0007 are affected.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-138406" target="_blank">CVE-2026-138406</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-11-29 13:17:02 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 7.3</p>
+                    <p>psqlODBC uses pgenlist.dll, which is installed with the driver, for MSDTC enlistment. It loads the DLL the first time an application enlists. On builds made with Visual C++ 14 or later, it loaded the DLL by name, not by its path. Windows then searched the application's directory, the current directory and the directories on PATH, and none of them is where the driver installs pgenlist.dll.
+
+So another local user who could write to one of those directories could put their own pgenlist.dll there. The next time the application enlisted in MSDTC, that DLL's code ran in the application, under the application's account. On a server, that account can have more privileges than the attacker's own.
+
+An application that never sets SQL_ATTR_ENLIST_IN_DTC does not load pgenlist.dll and is unaffected. Only the Windows builds of the driver use pgenlist.dll.
+
+Versions up to and including psqlODBC 18.00.0007 are affected.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-138405" data-description="before psqlodbc writes a connection string to its debug log, it masks the password. it masked only a keyword written exactly as pwd or password. a password given under " pwd", "pwd ", "passwd" or "sslpassword" went into the log unmasked. the log line for each keyword also showed the value of any keyword the driver does not recognise, so a password under a misspelled keyword was logged as well.
+
+a masked secret was replaced one character at a time, so the log showed the length of the password, and of each secret in pqopt.
+
+cve-2026-136504 covers two other ways the password reached the log: the setup dialog's test button and the unicode connect functions logged the connection string before it was masked. that is fixed in 18.00.0007. the faults described here are in the masking itself, and they remain in 18.00.0007.
+
+the debug log is off by default, and only an administrator turns it on with the debug setting. only someone who later reads the log sees the password, which in practice means a log attached to a bug report or sent to support.
+
+versions up to and including psqlodbc 18.00.0007 are affected.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-138405" target="_blank">CVE-2026-138405</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-11-29 13:17:02 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 5.0</p>
+                    <p>Before psqlODBC writes a connection string to its debug log, it masks the password. It masked only a keyword written exactly as PWD or Password. A password given under " PWD", "PWD ", "Passwd" or "sslpassword" went into the log unmasked. The log line for each keyword also showed the value of any keyword the driver does not recognise, so a password under a misspelled keyword was logged as well.
+
+A masked secret was replaced one character at a time, so the log showed the length of the password, and of each secret in pqopt.
+
+CVE-2026-136504 covers two other ways the password reached the log: the setup dialog's Test button and the Unicode connect functions logged the connection string before it was masked. That is fixed in 18.00.0007. The faults described here are in the masking itself, and they remain in 18.00.0007.
+
+The debug log is off by default, and only an administrator turns it on with the Debug setting. Only someone who later reads the log sees the password, which in practice means a log attached to a bug report or sent to support.
+
+Versions up to and including psqlODBC 18.00.0007 are affected.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-138404" data-description="with debug or commlog on, psqlodbc writes its log files to a shared directory under predictable names. by default that is /tmp on unix-like systems and c:\ on windows, and each file name holds the process id. the logs hold sql text, data and connection details.
+
+on unix-like systems, the fix for cve-2026-120066 in 18.00.0006 made the driver refuse a symbolic link at the log path. it used an existing file only if it was a regular file owned by the user running the application. it did not check whether the file had other hard links. so another local user could create a hard link at the log path to a file the victim owns. the link passed every check, and the driver appended its log to the victim's file. a fifo at the log path is a second case, which cve-2026-120066 did not cover: opening it blocked the application until another process read from it.
+
+on windows, the fix for cve-2026-120066 did not apply, and the driver opened the log file without any of these checks. a log file created in c:\ by a service or an elevated process got that directory's permissions, which let other local users read it. in a log directory created under c:\ with default permissions, they could also modify it. a file that another user had already created at the log path was used as it was. the msdtc log in c:\ or c:\pgdtclog was opened the same way.
+
+debug and commlog are off by default, and only an administrator turns them on.
+
+versions up to and including psqlodbc 18.00.0007 are affected.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-138404" target="_blank">CVE-2026-138404</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-11-29 13:17:01 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 6.3</p>
+                    <p>With Debug or CommLog on, psqlODBC writes its log files to a shared directory under predictable names. By default that is /tmp on Unix-like systems and C:\ on Windows, and each file name holds the process ID. The logs hold SQL text, data and connection details.
+
+On Unix-like systems, the fix for CVE-2026-120066 in 18.00.0006 made the driver refuse a symbolic link at the log path. It used an existing file only if it was a regular file owned by the user running the application. It did not check whether the file had other hard links. So another local user could create a hard link at the log path to a file the victim owns. The link passed every check, and the driver appended its log to the victim's file. A FIFO at the log path is a second case, which CVE-2026-120066 did not cover: opening it blocked the application until another process read from it.
+
+On Windows, the fix for CVE-2026-120066 did not apply, and the driver opened the log file without any of these checks. A log file created in C:\ by a service or an elevated process got that directory's permissions, which let other local users read it. In a log directory created under C:\ with default permissions, they could also modify it. A file that another user had already created at the log path was used as it was. The MSDTC log in C:\ or C:\pgdtclog was opened the same way.
+
+Debug and CommLog are off by default, and only an administrator turns them on.
+
+Versions up to and including psqlODBC 18.00.0007 are affected.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-138306" data-description="a flaw has been found in youzan zanproxy up to 5.1.0. this vulnerability affects the function add of the file src/core/manager/controller/plugin.ts of the component plugin installation. this manipulation of the argument registry causes missing authentication. it is possible to initiate the attack remotely. the exploit has been published and may be used. the project was informed of the problem early through an issue report but has not responded yet.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-138306" target="_blank">CVE-2026-138306</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-11-29 13:17:01 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 7.3</p>
+                    <p>A flaw has been found in Youzan ZanProxy up to 5.1.0. This vulnerability affects the function Add of the file src/core/manager/controller/plugin.ts of the component Plugin Installation. This manipulation of the argument registry causes missing authentication. It is possible to initiate the attack remotely. The exploit has been published and may be used. The project was informed of the problem early through an issue report but has not responded yet.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-138305" data-description="a vulnerability was detected in espruino up to 2v29. this affects the function jsfreadfile of the file src/jsflash.c of the component storage handler. the manipulation of the argument length results in integer overflow. the attack needs to be approached locally. the exploit is now public and may be used. the patch is identified as a596a89e45685ff7464d6f0f94f7509ef2fc8286. applying a patch is advised to resolve this issue.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-138305" target="_blank">CVE-2026-138305</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-11-29 13:17:00 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">LOW</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 3.3</p>
+                    <p>A vulnerability was detected in Espruino up to 2v29. This affects the function jsfReadFile of the file src/jsflash.c of the component Storage Handler. The manipulation of the argument length results in integer overflow. The attack needs to be approached locally. The exploit is now public and may be used. The patch is identified as a596a89e45685ff7464d6f0f94f7509ef2fc8286. Applying a patch is advised to resolve this issue.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-138304" data-description="a security vulnerability has been detected in espruino up to 2v29. affected by this issue is the function matchhere of the file src/jswrap_regexp.c of the component regexp engine. the manipulation leads to out-of-bounds write. the attack is possible to be carried out remotely. the exploit has been disclosed publicly and may be used. the identifier of the patch is 54983bbe8f3c3fed46e5416c9e60bf00bbc98137. it is recommended to apply a patch to fix this issue.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-138304" target="_blank">CVE-2026-138304</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-11-29 13:17:00 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 5.3</p>
+                    <p>A security vulnerability has been detected in Espruino up to 2v29. Affected by this issue is the function matchhere of the file src/jswrap_regexp.c of the component RegExp Engine. The manipulation leads to out-of-bounds write. The attack is possible to be carried out remotely. The exploit has been disclosed publicly and may be used. The identifier of the patch is 54983bbe8f3c3fed46e5416c9e60bf00bbc98137. It is recommended to apply a patch to fix this issue.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-138298" data-description="a flaw has been found in mayday-wpf snow-cli up to 0.9.14. impacted is the function executeteammate of the file source/utils/execution/teamexecutor.ts of the component team mode. executing a manipulation can lead to improper authorization. the attack needs to be launched locally. the exploit has been published and may be used. upgrading to version 0.9.15 is recommended to address this issue. this patch is called e838351e2c17929fa20da6bf0a9349e0dd5a28e8. it is suggested to upgrade the affected component.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-138298" target="_blank">CVE-2026-138298</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-11-29 13:16:57 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 5.3</p>
+                    <p>A flaw has been found in MayDay-wpf snow-cli up to 0.9.14. Impacted is the function executeTeammate of the file source/utils/execution/teamExecutor.ts of the component Team Mode. Executing a manipulation can lead to improper authorization. The attack needs to be launched locally. The exploit has been published and may be used. Upgrading to version 0.9.15 is recommended to address this issue. This patch is called e838351e2c17929fa20da6bf0a9349e0dd5a28e8. It is suggested to upgrade the affected component.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-138297" data-description="a vulnerability was detected in mayday-wpf snow-cli up to 0.9.14. this issue affects the function checkandapprovetools of the file source/utils/execution/subagenttoolapproval.ts of the component subagent tool approval. performing a manipulation results in improper authorization. it is possible to initiate the attack remotely. the exploit is now public and may be used. upgrading to version 0.9.15 is capable of addressing this issue. the patch is named dec050facf54365876b4a8779ebb64bc608da1f7. the affected component should be upgraded.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-138297" target="_blank">CVE-2026-138297</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-11-29 13:16:57 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 6.3</p>
+                    <p>A vulnerability was detected in MayDay-wpf snow-cli up to 0.9.14. This issue affects the function checkAndApproveTools of the file source/utils/execution/subAgentToolApproval.ts of the component Subagent Tool Approval. Performing a manipulation results in improper authorization. It is possible to initiate the attack remotely. The exploit is now public and may be used. Upgrading to version 0.9.15 is capable of addressing this issue. The patch is named dec050facf54365876b4a8779ebb64bc608da1f7. The affected component should be upgraded.</p>
+                </div>
+        
                 <div class="cve-entry" data-cve-id="CVE-2026-138408" data-description="in forgejo before 15.0.12 and 16.x and 17.x before 17.0.2, email_verified can be spoofed, sometimes leading to account takeover in external services that rely on forgejo for authentication. it allows an authenticated user to set an unverified secondary email address as their primary email address when [service] register_email_confirm is enabled. although the web ui hides the "make primary" button for unverified addresses, the backend post /user/settings/account/email handler (emailpost in routers/web/user/setting/account.go) and makeemailaddressprimary in services/user/email.go did not check whether the email address was activated. because forgejo's openid connect (oidc) provider derives the email_verified claim from user.isactive rather than the primary email address's activation state, an attacker can obtain signed id tokens asserting email_verified: true for an arbitrary unverified email address, and potentially take over accounts on external relying parties that match users by verified email.">
                     <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-138408" target="_blank">CVE-2026-138408</a></h2>
                     <p><span class="feed-label">Published:</span> 2026-11-29 12:17:08 CDT</p>
@@ -128,70 +236,6 @@
                     <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
                     <p><span class="feed-label">CVSS Score:</span> 7.5</p>
                     <p>A weakness has been identified in Tenda FH1201 1.2.0.19(946). This issue affects the function authSecurityHandler of the file /bin/httpd of the component Login Authentication Handler. Executing a manipulation of the argument mitUSERNAME can lead to stack-based buffer overflow. The attack may be performed from remote. The exploit has been made available to the public and could be used for attacks.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-138283" data-description="a security flaw has been discovered in tenda fh1201 1.2.0.19(946). this vulnerability affects the function uploadcfg of the file /bin/httpd. performing a manipulation results in insufficient verification of data authenticity. the attack is possible to be carried out remotely. the exploit has been released to the public and may be used for attacks.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-138283" target="_blank">CVE-2026-138283</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-11-29 10:17:53 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 5.3</p>
-                    <p>A security flaw has been discovered in Tenda FH1201 1.2.0.19(946). This vulnerability affects the function UploadCfg of the file /bin/httpd. Performing a manipulation results in insufficient verification of data authenticity. The attack is possible to be carried out remotely. The exploit has been released to the public and may be used for attacks.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-138282" data-description="a vulnerability was identified in tenda fh1201 1.2.0.19(946). this affects the function tendaate of the file /goform/ate. such manipulation leads to stack-based buffer overflow. the attack can be executed remotely. the exploit is publicly available and might be used.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-138282" target="_blank">CVE-2026-138282</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-11-29 10:17:51 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 7.5</p>
-                    <p>A vulnerability was identified in Tenda FH1201 1.2.0.19(946). This affects the function TendaAte of the file /goform/ate. Such manipulation leads to stack-based buffer overflow. The attack can be executed remotely. The exploit is publicly available and might be used.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2017-20292" data-description="cerio dt-300n cenos 3.0 firmware through 1.1.12 contains an undocumented operator web account with hard-coded default password 1234 that allows unauthenticated attackers to log in. attackers can authenticate to the web management interface as operator and reach functions including save.cgi to gain control of the device.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2017-20292" target="_blank">CVE-2017-20292</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-11-29 10:17:51 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-online">CRITICAL</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 9.8</p>
-                    <p>Cerio DT-300N CenOS 3.0 firmware through 1.1.12 contains an undocumented operator web account with hard-coded default password 1234 that allows unauthenticated attackers to log in. Attackers can authenticate to the web management interface as operator and reach functions including Save.cgi to gain control of the device.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2015-20131" data-description="d-link dir-820l rev a before 1.06b02 and rev b before 2.03b01 contain a missing authentication vulnerability in the ncc2 tftpd_ready hook that lets unauthenticated attackers start a tftp server. attackers can request tftpd_ready.txt over http, then download /var/tmp/cfg.txt via tftp to obtain plaintext admin credentials and gain router control.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2015-20131" target="_blank">CVE-2015-20131</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-11-29 10:17:50 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 7.1</p>
-                    <p>D-Link DIR-820L rev A before 1.06B02 and rev B before 2.03B01 contain a missing authentication vulnerability in the ncc2 tftpd_ready hook that lets unauthenticated attackers start a TFTP server. Attackers can request tftpd_ready.txt over HTTP, then download /var/tmp/cfg.txt via TFTP to obtain plaintext admin credentials and gain router control.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-138281" data-description="a vulnerability was determined in tenda fh1201 1.2.0.19. affected by this issue is the function authsecurityhandler of the file /goform/ate of the component web ui. this manipulation causes missing authentication. remote exploitation of the attack is possible. the exploit has been publicly disclosed and may be utilized.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-138281" target="_blank">CVE-2026-138281</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-11-29 09:16:58 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 6.5</p>
-                    <p>A vulnerability was determined in Tenda FH1201 1.2.0.19. Affected by this issue is the function authSecurityHandler of the file /goform/ate of the component Web UI. This manipulation causes missing authentication. Remote exploitation of the attack is possible. The exploit has been publicly disclosed and may be utilized.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-138280" data-description="a vulnerability was found in tenda fh1201 1.2.0.19(946). affected by this vulnerability is the function authsecurityhandler of the file /login.asp. the manipulation results in improper authentication. the attack may be launched remotely. the exploit has been made public and could be used.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-138280" target="_blank">CVE-2026-138280</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-11-29 09:16:58 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-online">CRITICAL</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 10.0</p>
-                    <p>A vulnerability was found in Tenda FH1201 1.2.0.19(946). Affected by this vulnerability is the function authSecurityHandler of the file /login.asp. The manipulation results in improper authentication. The attack may be launched remotely. The exploit has been made public and could be used.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-138279" data-description="a vulnerability has been found in d-link dir-x1860z 1.0.7.260821.161908. affected is an unknown function of the file /www/cgi-bin/telnet. the manipulation of the argument x leads to os command injection. the attack may be initiated remotely. the exploit has been disclosed to the public and may be used.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-138279" target="_blank">CVE-2026-138279</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-11-29 09:16:58 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-online">CRITICAL</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 10.0</p>
-                    <p>A vulnerability has been found in D-Link DIR-X1860Z 1.0.7.260821.161908. Affected is an unknown function of the file /www/cgi-bin/telnet. The manipulation of the argument x leads to os command injection. The attack may be initiated remotely. The exploit has been disclosed to the public and may be used.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-138278" data-description="a flaw has been found in d-link dir-x1860z 1.0.7.260821.161908. this impacts the function hexstring2bin of the file liblubus.so of the component routerd. executing a manipulation of the argument key_index can lead to stack-based buffer overflow. the attack can be launched remotely. the exploit has been published and may be used.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-138278" target="_blank">CVE-2026-138278</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-11-29 09:16:56 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-online">CRITICAL</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 10.0</p>
-                    <p>A flaw has been found in D-Link DIR-X1860Z 1.0.7.260821.161908. This impacts the function hexString2bin of the file liblubus.so of the component routerd. Executing a manipulation of the argument key_index can lead to stack-based buffer overflow. The attack can be launched remotely. The exploit has been published and may be used.</p>
                 </div>
         
             </div>
