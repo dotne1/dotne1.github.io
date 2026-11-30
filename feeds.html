@@ -34,164 +34,1318 @@
             <div class="feed-preview" id="cveFeed">
                 <div class="feed-header">Latest Vulnerabilities</div>
     
-                <div class="cve-entry" data-cve-id="CVE-2026-67092" data-description="hcl zie for windows is affected by an insecure storage of sensitive information vulnerability, as session recording files store usernames and passwords in reversible hexadecimal encoding rather than secure encryption. an attacker with access to these files could retrieve valid credentials, potentially leading to unauthorized access.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-67092" target="_blank">CVE-2026-67092</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-11-30 07:17:50 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">LOW</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 3.7</p>
-                    <p>HCL ZIE for Windows is affected by an Insecure Storage of Sensitive Information vulnerability, as session recording files store usernames and passwords in reversible hexadecimal encoding rather than secure encryption. An attacker with access to these files could retrieve valid credentials, potentially leading to unauthorized access.</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-99997" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+ntfs: do not map a vcn as a hole when its runlist lookup failed
+
+ntfs_attr_vcn_to_rl() retries ntfs_map_runlist_nolock() for any lcn up
+to lcn_rl_not_mapped, which includes lcn_enoent, but turns a failed
+retry into an error only for lcn_rl_not_mapped.  for lcn_enoent the
+error is dropped and the read path maps the range as a hole.
+
+an lcn_enoent below allocated_size comes from a base extent with a
+highest_vcn of 0, which ntfs_mapping_pairs_decompress() takes to map the
+whole attribute, so the runlist ends after its last mapping pair.  if
+the pairs end early, the retry finds the same extent and fails with
+-enoent.  on a crafted volume with 4 kib clusters, a 64-cluster file
+whose mapping pairs stop after 16 clusters reads 48 clusters of zeros,
+with no error.
+
+the same layout gets a crafted $mft past the check from "ntfs: fail the
+mount when $mft needs its own extent records".  with 512-byte clusters
+and $mft's mapping pairs ending at vcn 4, an unpatched kernel hangs on
+the folio lock reading records 0-3.  with the check alone, the -eio is
+dropped, records 2 and 3 read as zeros and the mount carries on until
+check_mft_mirror() finds the zeroed record 2.
+
+fail the lookup whenever the retry leaves @vcn unmapped below
+allocated_size, -enoent included.  at or beyond allocated_size the end
+of the runlist is still returned as it is.
+
+a failed expansion in ntfs_non_resident_attr_expand() or
+ntfs_attrlist_repack() truncates the runlist under the runlist lock but
+restores allocated_size only after dropping it.  a lookup in between
+would now fail, so restore allocated_size before dropping the lock in
+both, under size_lock, which ntfs_attr_vcn_to_rl() takes to read it.
+
+the crafted file now fails from vcn 16 on with -eio, and the crafted
+volume fails to mount with the check's message.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-99997" target="_blank">CVE-2026-99997</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-11-30 08:20:43 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+ntfs: do not map a vcn as a hole when its runlist lookup failed
+
+ntfs_attr_vcn_to_rl() retries ntfs_map_runlist_nolock() for any lcn up
+to LCN_RL_NOT_MAPPED, which includes LCN_ENOENT, but turns a failed
+retry into an error only for LCN_RL_NOT_MAPPED.  For LCN_ENOENT the
+error is dropped and the read path maps the range as a hole.
+
+An LCN_ENOENT below allocated_size comes from a base extent with a
+highest_vcn of 0, which ntfs_mapping_pairs_decompress() takes to map the
+whole attribute, so the runlist ends after its last mapping pair.  If
+the pairs end early, the retry finds the same extent and fails with
+-ENOENT.  On a crafted volume with 4 KiB clusters, a 64-cluster file
+whose mapping pairs stop after 16 clusters reads 48 clusters of zeros,
+with no error.
+
+The same layout gets a crafted $MFT past the check from "ntfs: fail the
+mount when $MFT needs its own extent records".  With 512-byte clusters
+and $MFT's mapping pairs ending at vcn 4, an unpatched kernel hangs on
+the folio lock reading records 0-3.  With the check alone, the -EIO is
+dropped, records 2 and 3 read as zeros and the mount carries on until
+check_mft_mirror() finds the zeroed record 2.
+
+Fail the lookup whenever the retry leaves @vcn unmapped below
+allocated_size, -ENOENT included.  At or beyond allocated_size the end
+of the runlist is still returned as it is.
+
+A failed expansion in ntfs_non_resident_attr_expand() or
+ntfs_attrlist_repack() truncates the runlist under the runlist lock but
+restores allocated_size only after dropping it.  A lookup in between
+would now fail, so restore allocated_size before dropping the lock in
+both, under size_lock, which ntfs_attr_vcn_to_rl() takes to read it.
+
+The crafted file now fails from vcn 16 on with -EIO, and the crafted
+volume fails to mount with the check's message.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-56483" data-description="hcl telco observability is affected by a mass assignment vulnerability in its ui, which could allow a remote authenticated attacker to submit crafted request parameters, enabling arbitrary command execution, out-of-band data exfiltration, or the redirection of users to malicious sites.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-56483" target="_blank">CVE-2026-56483</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-11-30 07:17:49 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">LOW</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 2.7</p>
-                    <p>HCL Telco Observability is affected by a Mass Assignment vulnerability in its UI, which could allow a remote authenticated attacker to submit crafted request parameters, enabling arbitrary command execution, out-of-band data exfiltration, or the redirection of users to malicious sites.</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-99996" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+ntfs: hold the runlist lock while expanding a non-resident attribute
+
+ntfs_non_resident_attr_expand() changes ni->runlist.rl while it
+allocates clusters: ntfs_attr_map_whole_runlist(), the compressed
+branch's ntfs_rl_realloc() and ntfs_runlists_merge() can each kvfree()
+the old array.  unless the caller already holds ni->runlist.lock, none
+of this happens under it; only the rollback takes it.  callers without
+it include the write path, fallocate, ntfs_inode_attr_pwrite() and
+ntfs_resident_attr_resize().
+
+those callers hold mrec_lock, and the write path also inode_lock, but
+the iomap read side takes neither: fiemap, page faults, readahead and
+splice read reach ntfs_read_iomap_begin_non_resident(), which takes only
+ni->runlist.lock.  a fiemap running while write(2) extends the same file
+can walk the array that ntfs_runlists_merge() has just freed:
+
+  bug: kasan: slab-use-after-free in ntfs_attr_vcn_to_rl+0x19b/0x200
+
+a reader that finds a vcn unmapped in the stale array also maps it from
+disk into the runlist the writer is changing, which shows up as "run
+lists overlap. cannot merge!".
+
+take ni->runlist.lock for writing around the part of the expansion that
+changes the runlist and allocated_size, up to and including the mapping
+pairs update, as ntfs_non_resident_attr_shrink() does since commit
+91709ba5d6d7 ("ntfs: protect runlist updates with the runlist lock"),
+and hold it throughout the rollback, where ntfs_cluster_free() requires
+it.  the lock nests inside mrec_lock, as on the truncate-up path, which
+already calls this function with the runlist lock held.  where the
+caller says it holds the lock (locked_ni == ni), assert that it holds it
+for writing.
+
+for an $attribute_list whose lock the caller does not hold, drop the
+lock again before the mapping pairs update: that update can resize the
+same list through ntfs_attrlist_update_locked(), which returns -enospc
+when told that the list's lock is held.  holding it there made punching
+holes into a large fragmented file fail with -enospc.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-99996" target="_blank">CVE-2026-99996</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-11-30 08:20:42 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+ntfs: hold the runlist lock while expanding a non-resident attribute
+
+ntfs_non_resident_attr_expand() changes ni->runlist.rl while it
+allocates clusters: ntfs_attr_map_whole_runlist(), the compressed
+branch's ntfs_rl_realloc() and ntfs_runlists_merge() can each kvfree()
+the old array.  Unless the caller already holds ni->runlist.lock, none
+of this happens under it; only the rollback takes it.  Callers without
+it include the write path, fallocate, ntfs_inode_attr_pwrite() and
+ntfs_resident_attr_resize().
+
+Those callers hold mrec_lock, and the write path also inode_lock, but
+the iomap read side takes neither: FIEMAP, page faults, readahead and
+splice read reach ntfs_read_iomap_begin_non_resident(), which takes only
+ni->runlist.lock.  A FIEMAP running while write(2) extends the same file
+can walk the array that ntfs_runlists_merge() has just freed:
+
+  BUG: KASAN: slab-use-after-free in ntfs_attr_vcn_to_rl+0x19b/0x200
+
+A reader that finds a vcn unmapped in the stale array also maps it from
+disk into the runlist the writer is changing, which shows up as "Run
+lists overlap. Cannot merge!".
+
+Take ni->runlist.lock for writing around the part of the expansion that
+changes the runlist and allocated_size, up to and including the mapping
+pairs update, as ntfs_non_resident_attr_shrink() does since commit
+91709ba5d6d7 ("ntfs: protect runlist updates with the runlist lock"),
+and hold it throughout the rollback, where ntfs_cluster_free() requires
+it.  The lock nests inside mrec_lock, as on the truncate-up path, which
+already calls this function with the runlist lock held.  Where the
+caller says it holds the lock (locked_ni == ni), assert that it holds it
+for writing.
+
+For an $ATTRIBUTE_LIST whose lock the caller does not hold, drop the
+lock again before the mapping pairs update: that update can resize the
+same list through ntfs_attrlist_update_locked(), which returns -ENOSPC
+when told that the list's lock is held.  Holding it there made punching
+holes into a large fragmented file fail with -ENOSPC.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-56482" data-description="hcl telco observability is affected by an improper restriction of excessive authentication attempts vulnerability in its keycloak login flow and ui, which could allow a remote unauthenticated attacker to perform brute-force credential guessing, enabling unauthorized access to the application.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-56482" target="_blank">CVE-2026-56482</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-11-30 07:17:49 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">LOW</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 3.7</p>
-                    <p>HCL Telco Observability is affected by an Improper Restriction of Excessive Authentication Attempts vulnerability in its Keycloak login flow and UI, which could allow a remote unauthenticated attacker to perform brute-force credential guessing, enabling unauthorized access to the application.</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-99995" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+ntfs: add a runlist merge that leaves the source runlist to the caller
+
+ntfs_runlists_merge() frees the source runlist once its runs are in the
+destination.  a caller that may have to undo the merge then has to work
+out its runs again from the merged runlist, where the first and the
+last of them may have been coalesced with neighbouring runs.
+
+add ntfs_runlists_merge_keep_src(), which neither modifies nor frees
+the source runlist.  for that, ntfs_rl_append() and ntfs_rl_replace()
+now merge the right-hand end into the copied run in the destination
+instead of into the last source run before copying it, and the merge
+helpers take the source as const, so the compiler checks that none of
+them writes to it.  the merged runlist is the same as before.
+
+for every caller, a source runlist without any mapped run, which the
+merge already warns about, now fails with -einval instead of carrying
+on with nothing to insert: with no run copied, the right-hand merge
+into the destination would index before the insertion point.
+
+the next patch uses ntfs_runlists_merge_keep_src() to free exactly the
+clusters it allocated when it has to undo an $mft data extension.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-99995" target="_blank">CVE-2026-99995</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-11-30 08:20:42 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+ntfs: add a runlist merge that leaves the source runlist to the caller
+
+ntfs_runlists_merge() frees the source runlist once its runs are in the
+destination.  A caller that may have to undo the merge then has to work
+out its runs again from the merged runlist, where the first and the
+last of them may have been coalesced with neighbouring runs.
+
+Add ntfs_runlists_merge_keep_src(), which neither modifies nor frees
+the source runlist.  For that, ntfs_rl_append() and ntfs_rl_replace()
+now merge the right-hand end into the copied run in the destination
+instead of into the last source run before copying it, and the merge
+helpers take the source as const, so the compiler checks that none of
+them writes to it.  The merged runlist is the same as before.
+
+For every caller, a source runlist without any mapped run, which the
+merge already warns about, now fails with -EINVAL instead of carrying
+on with nothing to insert: with no run copied, the right-hand merge
+into the destination would index before the insertion point.
+
+The next patch uses ntfs_runlists_merge_keep_src() to free exactly the
+clusters it allocated when it has to undo an $MFT data extension.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-56481" data-description="hcl telco observability is affected by an improper input validation vulnerability in its ui and api, which could allow a remote attacker to submit crafted field values, enabling the injection of malicious input, query manipulation, or corruption of application data.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-56481" target="_blank">CVE-2026-56481</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-11-30 07:17:49 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">LOW</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 3.5</p>
-                    <p>HCL Telco Observability is affected by an Improper Input Validation vulnerability in its UI and API, which could allow a remote attacker to submit crafted field values, enabling the injection of malicious input, query manipulation, or corruption of application data.</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-99994" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+ntfs: balance the $mft runlist lock in data extension error paths
+
+ntfs_mft_data_extend_allocation_nolock() drops the $mft runlist lock
+before allocating clusters, and every path into undo_alloc arrives
+without it, except a map_mft_record() failure, which takes it first.
+undo_alloc never releases it, so the lock leaks and the next $mft
+extension and $mft writeback hang.  the restore_undo_alloc failure
+path, on the other hand, releases the lock without holding it.  and
+undo_alloc frees the clusters with ntfs_cluster_free() and truncates
+the runlist without the lock, although both require it.
+
+enter undo_alloc without the lock on every path.  merge the new clusters
+with ntfs_runlists_merge_keep_src() and keep the runlist that
+ntfs_cluster_alloc() returned until the extension is complete.  on
+failure, undo_alloc truncates $mft's runlist under the lock and, after
+dropping it, frees the clusters from the kept runlist with
+ntfs_cluster_free_from_rl().  that keeps lcnbmp_lock outside the runlist
+lock, the order given by the comment before the cluster allocation.
+unlike ntfs_cluster_free() on a volume mounted with -o discard, this
+does not issue discards for the clusters, which were never written; the
+runlist merge failure path already frees them the same way.  if the
+truncation fails, the runlist may still reference the clusters, so they
+stay allocated and the volume is marked for chkdsk; at this call site
+the truncation only shrinks the runlist and cannot fail today.
+
+a shorter fix would keep calling ntfs_cluster_free() on the live
+runlist without the lock, relying on $mft's runlist being fully mapped
+and changed only by this function under mrec_lock.  that breaks
+ntfs_cluster_free()'s documented locking rule on an argument about the
+rest of the driver, so this patch does not do that.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-99994" target="_blank">CVE-2026-99994</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-11-30 08:20:42 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+ntfs: balance the $MFT runlist lock in data extension error paths
+
+ntfs_mft_data_extend_allocation_nolock() drops the $MFT runlist lock
+before allocating clusters, and every path into undo_alloc arrives
+without it, except a map_mft_record() failure, which takes it first.
+undo_alloc never releases it, so the lock leaks and the next $MFT
+extension and $MFT writeback hang.  The restore_undo_alloc failure
+path, on the other hand, releases the lock without holding it.  And
+undo_alloc frees the clusters with ntfs_cluster_free() and truncates
+the runlist without the lock, although both require it.
+
+Enter undo_alloc without the lock on every path.  Merge the new clusters
+with ntfs_runlists_merge_keep_src() and keep the runlist that
+ntfs_cluster_alloc() returned until the extension is complete.  On
+failure, undo_alloc truncates $MFT's runlist under the lock and, after
+dropping it, frees the clusters from the kept runlist with
+ntfs_cluster_free_from_rl().  That keeps lcnbmp_lock outside the runlist
+lock, the order given by the comment before the cluster allocation.
+Unlike ntfs_cluster_free() on a volume mounted with -o discard, this
+does not issue discards for the clusters, which were never written; the
+runlist merge failure path already frees them the same way.  If the
+truncation fails, the runlist may still reference the clusters, so they
+stay allocated and the volume is marked for chkdsk; at this call site
+the truncation only shrinks the runlist and cannot fail today.
+
+A shorter fix would keep calling ntfs_cluster_free() on the live
+runlist without the lock, relying on $MFT's runlist being fully mapped
+and changed only by this function under mrec_lock.  That breaks
+ntfs_cluster_free()'s documented locking rule on an argument about the
+rest of the driver, so this patch does not do that.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-56478" data-description="hcl telco observability is affected by an improper session termination and concurrent session handling vulnerability in its session management component, which could allow a remote attacker to continue using a session that remains active after a password change or login from another browser, enabling session hijacking and unauthorized account access.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-56478" target="_blank">CVE-2026-56478</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-11-30 07:17:49 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">LOW</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 3.1</p>
-                    <p>HCL Telco Observability is affected by an Improper Session Termination and Concurrent Session Handling vulnerability in its session management component, which could allow a remote attacker to continue using a session that remains active after a password change or login from another browser, enabling session hijacking and unauthorized account access.</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-99993" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+ntfs: fix kunmap_local() of advanced pointers in check_mft_mirror()
+
+check_mft_mirror() compares the mft records of a page with the mirror
+records by advancing kmft and kmirr by the record size for every record.
+it then passes the advanced pointers to kunmap_local(). after the last
+record of a page they point one page past the mapping.
+
+with highmem kunmap_local() warns that the address does not match the
+top of the kmap_local stack. what it does next depends on how the
+architecture finds the page table entry:
+
+- 32-bit arm looks the entry up by that address. it clears the entry of
+  the neighbouring fixmap slot and leaves the real mapping in place.
+  the next kmap_local() on that cpu that reaches the slot hits the
+  bug_on(!pte_none()) in __kmap_local_pfn_prot().
+- x86-32 takes the entry from the stack index, so the wrong address
+  does not select a wrong entry. in qemu the mount carried on after the
+  warning.
+
+with 4 kib pages and 1 kib mft records the four mirror records fill
+exactly one page, so every mount whose $mft and $mftmirr folios are in
+highmem hits it. a fresh mkntfs volume on 32-bit arm
+(multi_v7_defconfig, 256 mib of highmem) fails on the first mount:
+
+  warning: mm/highmem.c:623 at kunmap_local_indexed+0x254/0x26c, cpu#1: mount/85
+   kunmap_local_indexed from ntfs_fill_super+0x224c/0x35a0
+   ntfs_fill_super from get_tree_bdev_flags+0x1d8/0x2a4
+  ntfs: volume version 3.1, dev loop0, cluster size 4096
+  kernel bug at mm/highmem.c:565!
+  pc is at __kmap_local_pfn_prot+0x210/0x214
+   __kmap_local_page_prot from ntfs_check_logfile+0x1fc/0x1210
+
+found with syzkaller. kernels without highmem do not show it.
+kmap_local_folio() returns the direct map address there and
+kunmap_local() has no mapping to remove.
+
+keep the addresses returned by kmap_local_folio() and unmap with those.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-99993" target="_blank">CVE-2026-99993</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-11-30 08:20:42 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+ntfs: fix kunmap_local() of advanced pointers in check_mft_mirror()
+
+check_mft_mirror() compares the mft records of a page with the mirror
+records by advancing kmft and kmirr by the record size for every record.
+It then passes the advanced pointers to kunmap_local(). After the last
+record of a page they point one page past the mapping.
+
+With HIGHMEM kunmap_local() warns that the address does not match the
+top of the kmap_local stack. What it does next depends on how the
+architecture finds the page table entry:
+
+- 32-bit ARM looks the entry up by that address. It clears the entry of
+  the neighbouring fixmap slot and leaves the real mapping in place.
+  The next kmap_local() on that CPU that reaches the slot hits the
+  BUG_ON(!pte_none()) in __kmap_local_pfn_prot().
+- x86-32 takes the entry from the stack index, so the wrong address
+  does not select a wrong entry. In QEMU the mount carried on after the
+  warning.
+
+With 4 KiB pages and 1 KiB mft records the four mirror records fill
+exactly one page, so every mount whose $MFT and $MFTMirr folios are in
+highmem hits it. A fresh mkntfs volume on 32-bit ARM
+(multi_v7_defconfig, 256 MiB of highmem) fails on the first mount:
+
+  WARNING: mm/highmem.c:623 at kunmap_local_indexed+0x254/0x26c, CPU#1: mount/85
+   kunmap_local_indexed from ntfs_fill_super+0x224c/0x35a0
+   ntfs_fill_super from get_tree_bdev_flags+0x1d8/0x2a4
+  ntfs: volume version 3.1, dev loop0, cluster size 4096
+  kernel BUG at mm/highmem.c:565!
+  PC is at __kmap_local_pfn_prot+0x210/0x214
+   __kmap_local_page_prot from ntfs_check_logfile+0x1fc/0x1210
+
+Found with syzkaller. Kernels without HIGHMEM do not show it.
+kmap_local_folio() returns the direct map address there and
+kunmap_local() has no mapping to remove.
+
+Keep the addresses returned by kmap_local_folio() and unmap with those.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-56477" data-description="hcl telco observability is affected by an improper authorization vulnerability in its admin endpoint access-control checks, which could allow a remote authenticated attacker to submit a valid, lower-privileged jwt token, enabling privilege escalation and unauthorized access to administrative functions.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-56477" target="_blank">CVE-2026-56477</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-11-30 07:17:49 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 8.8</p>
-                    <p>HCL Telco Observability is affected by an Improper Authorization vulnerability in its admin endpoint access-control checks, which could allow a remote authenticated attacker to submit a valid, lower-privileged JWT token, enabling privilege escalation and unauthorized access to administrative functions.</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-99992" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+ntfs: fix kmap_local leak in ntfs_check_logfile()
+
+ntfs_check_logfile() calls kmap_local_folio() on every iteration of its
+search loop but kunmap_local() only once per folio. the loop visits
+positions 0, 512, 1024, 2048, 4096 and so on. with 4 kib pages the first
+four are in one page, so a mount whose first logfile folio is in highmem
+leaves three entries on the kmap_local stack of the mounting task.
+kernels without highmem are not affected.
+
+the leaked entries keep migration disabled. nr_pinned of the runqueue
+the mount ran on stays raised after the task exits, so taking that cpu
+offline blocks forever in balance_hotplug_wait().
+
+the fifth mount in one task reaches km_max_idx (12 leaked entries plus
+4 in the loop) and hits the bug_on() in kmap_local_idx_push():
+
+  kernel bug at mm/highmem.c:480!
+
+on x86-32 the generic entry code also warns on return to user space:
+
+  debug_locks_warn_on(current->kmap_ctrl.idx)
+  warning: include/linux/highmem-internal.h:17 at __do_fast_syscall_32+0x21e/0x550
+
+map each page once, when it is read, and unmap that address.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-99992" target="_blank">CVE-2026-99992</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-11-30 08:20:42 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+ntfs: fix kmap_local leak in ntfs_check_logfile()
+
+ntfs_check_logfile() calls kmap_local_folio() on every iteration of its
+search loop but kunmap_local() only once per folio. The loop visits
+positions 0, 512, 1024, 2048, 4096 and so on. With 4 KiB pages the first
+four are in one page, so a mount whose first LogFile folio is in highmem
+leaves three entries on the kmap_local stack of the mounting task.
+Kernels without HIGHMEM are not affected.
+
+The leaked entries keep migration disabled. nr_pinned of the runqueue
+the mount ran on stays raised after the task exits, so taking that CPU
+offline blocks forever in balance_hotplug_wait().
+
+The fifth mount in one task reaches KM_MAX_IDX (12 leaked entries plus
+4 in the loop) and hits the BUG_ON() in kmap_local_idx_push():
+
+  kernel BUG at mm/highmem.c:480!
+
+On x86-32 the generic entry code also warns on return to user space:
+
+  DEBUG_LOCKS_WARN_ON(current->kmap_ctrl.idx)
+  WARNING: include/linux/highmem-internal.h:17 at __do_fast_syscall_32+0x21e/0x550
+
+Map each page once, when it is read, and unmap that address.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-56476" data-description="hcl telco observability is affected by an improper verification of cryptographic signature vulnerability in its jwt verification flow, which could allow a remote unauthenticated attacker to submit a crafted jwt with the alg claim set to none, enabling the forgery of authentication tokens and unauthorized access to the application.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-56476" target="_blank">CVE-2026-56476</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-11-30 07:17:49 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 7.5</p>
-                    <p>HCL Telco Observability is affected by an Improper Verification of Cryptographic Signature vulnerability in its JWT verification flow, which could allow a remote unauthenticated attacker to submit a crafted JWT with the alg claim set to none, enabling the forgery of authentication tokens and unauthorized access to the application.</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-99991" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+ntfs: roll back the acl xattr commit when the wsl mode update fails
+
+ntfs_set_acl_ex() commits the acl xattr before it rewrites the wsl
+mode ea, and removes it again when the rewrite fails.  that only
+undoes a set that created the xattr: when the update replaced or
+removed an existing one, the old acl is discarded along with the
+failed update.  no error is recorded when the undo fails, so the
+new, typically more permissive, acl is left on disk while i_mode,
+the mode ea and the cached acl keep the old values.  after a
+remount, a chmod 0640 -> 0777 that reported failure leaves the file
+accessible to the relaxed acl while stat() still reports 0640.
+
+save the previous xattr before committing the update, and restore it
+when the mode ea rewrite fails.  a removed xattr is created again,
+since xattr_replace fails with -enodata once the removal dropped the
+entry.  remove the new xattr only when there was no previous one, and
+skip the undo when the commit changed nothing.  a failed rollback is
+recorded: nvolseterrors(), which the next persistence point persists
+as volume_is_dirty, and a log message the errors= policy acts on.
+the flag cannot be written to disk here directly: the target inode's
+mrec_lock is held and the $volume mrec_lock cannot be nested under
+it.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-99991" target="_blank">CVE-2026-99991</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-11-30 08:20:42 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+ntfs: roll back the ACL xattr commit when the WSL mode update fails
+
+ntfs_set_acl_ex() commits the ACL xattr before it rewrites the WSL
+mode EA, and removes it again when the rewrite fails.  That only
+undoes a set that created the xattr: when the update replaced or
+removed an existing one, the old ACL is discarded along with the
+failed update.  No error is recorded when the undo fails, so the
+new, typically more permissive, ACL is left on disk while i_mode,
+the mode EA and the cached ACL keep the old values.  After a
+remount, a chmod 0640 -> 0777 that reported failure leaves the file
+accessible to the relaxed ACL while stat() still reports 0640.
+
+Save the previous xattr before committing the update, and restore it
+when the mode EA rewrite fails.  A removed xattr is created again,
+since XATTR_REPLACE fails with -ENODATA once the removal dropped the
+entry.  Remove the new xattr only when there was no previous one, and
+skip the undo when the commit changed nothing.  A failed rollback is
+recorded: NVolSetErrors(), which the next persistence point persists
+as VOLUME_IS_DIRTY, and a log message the errors= policy acts on.
+The flag cannot be written to disk here directly: the target inode's
+mrec_lock is held and the $Volume mrec_lock cannot be nested under
+it.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-56472" data-description="hcl telco observability is affected by a server-side request forgery (ssrf) vulnerability in its url/device onboarding validation feature, which could allow a remote authenticated attacker to submit a crafted url parameter, enabling the server to issue arbitrary outbound http requests to internal or external resources.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-56472" target="_blank">CVE-2026-56472</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-11-30 07:17:49 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 5.0</p>
-                    <p>HCL Telco Observability is affected by a Server-Side Request Forgery (SSRF) vulnerability in its URL/device onboarding validation feature, which could allow a remote authenticated attacker to submit a crafted URL parameter, enabling the server to issue arbitrary outbound HTTP requests to internal or external resources.</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-99990" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+alsa: emux: stop voices before freeing zones in all cases
+
+the emux voice caches the soundfont zone pointer in vp->zone, which
+is referred to later, e.g. in snd_emux_send_effect().  for avoiding
+dangling pointers, the soundfont code calls the sample_reset callback
+to stop all voices before freeing zones.  however, in a few cases
+(e.g. emu10k1's missing sample_reset or the call path via
+remove_info()), the sample reset isn't called properly, leaving the
+playing voices.
+
+fix it by always registering the sample_reset callback, falling back
+to snd_emux_terminate_all() when the driver has no own ops, and by
+calling sample_reset in remove_info() before freeing the zones.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-99990" target="_blank">CVE-2026-99990</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-11-30 08:20:42 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+ALSA: emux: Stop voices before freeing zones in all cases
+
+The emux voice caches the soundfont zone pointer in vp->zone, which
+is referred to later, e.g. in snd_emux_send_effect().  For avoiding
+dangling pointers, the soundfont code calls the sample_reset callback
+to stop all voices before freeing zones.  However, in a few cases
+(e.g. emu10k1's missing sample_reset or the call path via
+remove_info()), the sample reset isn't called properly, leaving the
+playing voices.
+
+Fix it by always registering the sample_reset callback, falling back
+to snd_emux_terminate_all() when the driver has no own ops, and by
+calling sample_reset in remove_info() before freeing the zones.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-56471" data-description="hcl telco observability is affected by a misconfigured cross-origin resource sharing (cors) vulnerability involving arbitrary origin reflection in its cors response handling, which could allow a remote attacker to submit a crafted origin header, enabling authenticated cross-origin requests and the unauthorized reading of sensitive response data.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-56471" target="_blank">CVE-2026-56471</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-11-30 07:17:49 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 6.5</p>
-                    <p>HCL Telco Observability is affected by a Misconfigured Cross-Origin Resource Sharing (CORS) vulnerability involving arbitrary origin reflection in its CORS response handling, which could allow a remote attacker to submit a crafted Origin header, enabling authenticated cross-origin requests and the unauthorized reading of sensitive response data.</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-99989" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+gpiolib: free chip resources when allocating the label fails
+
+if desc_set_label() fails after the chip's request callback succeeds,
+gpiod_request_commit() clears gpiod_flag_requested without calling the
+free callback. the caller receives an error and has no gpio to release,
+leaving resources acquired by the request callback held.
+
+call the chip's free callback, if present, before clearing the requested
+bit on label allocation failure. leave request callback errors on the
+existing path to avoid freeing a failed request.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-99989" target="_blank">CVE-2026-99989</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-11-30 08:20:42 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+gpiolib: Free chip resources when allocating the label fails
+
+If desc_set_label() fails after the chip's request callback succeeds,
+gpiod_request_commit() clears GPIOD_FLAG_REQUESTED without calling the
+free callback. The caller receives an error and has no GPIO to release,
+leaving resources acquired by the request callback held.
+
+Call the chip's free callback, if present, before clearing the requested
+bit on label allocation failure. Leave request callback errors on the
+existing path to avoid freeing a failed request.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-56470" data-description="hcl telco observability is affected by an open redirection vulnerability in its keycloak authentication flow, which could allow a remote unauthenticated attacker to manipulate the redirect_uri parameter, enabling the redirection of users to arbitrary external domains for phishing or credential theft.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-56470" target="_blank">CVE-2026-56470</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-11-30 07:17:48 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 6.1</p>
-                    <p>HCL Telco Observability is affected by an Open Redirection vulnerability in its Keycloak authentication flow, which could allow a remote unauthenticated attacker to manipulate the redirect_uri parameter, enabling the redirection of users to arbitrary external domains for phishing or credential theft.</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-99988" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+alsa: line6: handle period elapsed calls outside the locks
+
+line6 driver may call snd_pcm_period_elapsed() for both playback and
+capture substreams at processing the playback substream, and this may
+lead to a abba deadlock.
+
+move the actual calls of snd_pcm_period_elapsed() outside the locks
+for avoiding it.  the capture period notification at submitting the
+initial playback urbs (only with the impulse mode) is simply skipped,
+as it's done in the lock context; it'll be caught up at the next
+period.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-99988" target="_blank">CVE-2026-99988</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-11-30 08:20:41 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+ALSA: line6: Handle period elapsed calls outside the locks
+
+LINE6 driver may call snd_pcm_period_elapsed() for both playback and
+capture substreams at processing the playback substream, and this may
+lead to a ABBA deadlock.
+
+Move the actual calls of snd_pcm_period_elapsed() outside the locks
+for avoiding it.  The capture period notification at submitting the
+initial playback URBs (only with the impulse mode) is simply skipped,
+as it's done in the lock context; it'll be caught up at the next
+period.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-138425" data-description="a vulnerability was found in aghaeian papara-payment-gateway up to 1.0.2. affected by this issue is the function success of the file src/http/controllers/paymentcontroller.php of the component success callback. the manipulation results in insufficient verification of data authenticity. the attack may be performed from remote. the project was informed of the problem early through an issue report but has not responded yet.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-138425" target="_blank">CVE-2026-138425</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-11-30 07:17:48 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 5.3</p>
-                    <p>A vulnerability was found in aghaeian papara-payment-gateway up to 1.0.2. Affected by this issue is the function Success of the file src/Http/Controllers/PaymentController.php of the component Success Callback. The manipulation results in insufficient verification of data authenticity. The attack may be performed from remote. The project was informed of the problem early through an issue report but has not responded yet.</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-99987" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+blk-mq: clear stale inactive flag on hctx reuse
+
+when the last cpu mapped to an hctx goes offline,
+blk_mq_hctx_notify_offline() sets blk_mq_s_inactive. updating the
+number of hardware queues exits every hctx and parks it on
+q->unused_hctx_list. a later update can reuse a parked hctx through
+blk_mq_alloc_and_init_hctx(), at any queue index, and nothing clears
+the flag.
+
+if the reused hctx is mapped to an online cpu, blk_mq_get_tag() keeps
+returning blk_mq_no_tag for it. __blk_mq_alloc_requests() sleeps and
+retries, expecting cpu hotplug to move the task to another cpu, so a
+task that stays on that cpu never gets a tag. onlining the original cpu
+doesn't recover it either, because blk_mq_hctx_notify_online() only
+clears the flag on the hctx that cpu now maps to.
+
+clear blk_mq_s_inactive in blk_mq_init_hctx() so a reused hctx starts
+like a freshly allocated one. a reused hctx has no cpuhp instances at
+that point, so the offline callback can't set the flag again before
+blk_mq_add_hw_queues_cpuhp() registers it. clearing the flag in
+blk_mq_exit_hctx() is not enough, because a parked hctx keeps its cpuhp
+instances until blk_mq_remove_hw_queues_cpuhp(). preserve the other
+hctx state flags.
+
+reproduced with null_blk on v7.3 in a four-vcpu arm64 qemu/kvm guest:
+
+  modprobe null_blk nr_devices=0
+  mkdir /sys/kernel/config/nullb/nullb0
+  cd /sys/kernel/config/nullb/nullb0
+  echo 4 > submit_queues; echo 1 > memory_backed; echo 16 > size
+  echo 1 > power
+  echo 0 > /sys/devices/system/cpu/cpu3/online
+  echo 2 > submit_queues
+  echo 4 > submit_queues
+
+offlining cpu3 marks hctx3 inactive. after the two updates it comes back
+as hctx1 and is mapped to cpu0:
+
+  # cat /sys/block/nullb0/mq/1/cpu_list
+  0
+  # cat /sys/kernel/debug/block/nullb0/hctx1/state
+  inactive
+
+a 4k o_direct read pinned to cpu0 hangs in d state, while the same read
+on cpu1 and cpu2 completes. onlining cpu3 again leaves hctx1 inactive
+and the cpu0 read still hangs. with this change hctx1 state is empty and
+the reads on cpu0, cpu1 and cpu2 complete, before and after onlining
+cpu3.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-99987" target="_blank">CVE-2026-99987</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-11-30 08:20:41 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+blk-mq: clear stale inactive flag on hctx reuse
+
+When the last CPU mapped to an hctx goes offline,
+blk_mq_hctx_notify_offline() sets BLK_MQ_S_INACTIVE. Updating the
+number of hardware queues exits every hctx and parks it on
+q->unused_hctx_list. A later update can reuse a parked hctx through
+blk_mq_alloc_and_init_hctx(), at any queue index, and nothing clears
+the flag.
+
+If the reused hctx is mapped to an online CPU, blk_mq_get_tag() keeps
+returning BLK_MQ_NO_TAG for it. __blk_mq_alloc_requests() sleeps and
+retries, expecting CPU hotplug to move the task to another CPU, so a
+task that stays on that CPU never gets a tag. Onlining the original CPU
+doesn't recover it either, because blk_mq_hctx_notify_online() only
+clears the flag on the hctx that CPU now maps to.
+
+Clear BLK_MQ_S_INACTIVE in blk_mq_init_hctx() so a reused hctx starts
+like a freshly allocated one. A reused hctx has no cpuhp instances at
+that point, so the offline callback can't set the flag again before
+blk_mq_add_hw_queues_cpuhp() registers it. Clearing the flag in
+blk_mq_exit_hctx() is not enough, because a parked hctx keeps its cpuhp
+instances until blk_mq_remove_hw_queues_cpuhp(). Preserve the other
+hctx state flags.
+
+Reproduced with null_blk on v7.3 in a four-vCPU arm64 QEMU/KVM guest:
+
+  modprobe null_blk nr_devices=0
+  mkdir /sys/kernel/config/nullb/nullb0
+  cd /sys/kernel/config/nullb/nullb0
+  echo 4 > submit_queues; echo 1 > memory_backed; echo 16 > size
+  echo 1 > power
+  echo 0 > /sys/devices/system/cpu/cpu3/online
+  echo 2 > submit_queues
+  echo 4 > submit_queues
+
+Offlining CPU3 marks hctx3 inactive. After the two updates it comes back
+as hctx1 and is mapped to CPU0:
+
+  # cat /sys/block/nullb0/mq/1/cpu_list
+  0
+  # cat /sys/kernel/debug/block/nullb0/hctx1/state
+  INACTIVE
+
+A 4K O_DIRECT read pinned to CPU0 hangs in D state, while the same read
+on CPU1 and CPU2 completes. Onlining CPU3 again leaves hctx1 inactive
+and the CPU0 read still hangs. With this change hctx1 state is empty and
+the reads on CPU0, CPU1 and CPU2 complete, before and after onlining
+CPU3.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-138424" data-description="a vulnerability has been found in totolink n350rt 9.3.5u.6466/9.3.5u.6468. affected by this vulnerability is an unknown functionality of the file cstecgi.cgi of the component web management interface. the manipulation of the argument action leads to missing authentication. the attack is possible to be carried out remotely. the exploit has been disclosed to the public and may be used.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-138424" target="_blank">CVE-2026-138424</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-11-30 07:17:48 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-online">CRITICAL</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 10.0</p>
-                    <p>A vulnerability has been found in TOTOLINK N350RT 9.3.5u.6466/9.3.5u.6468. Affected by this vulnerability is an unknown functionality of the file cstecgi.cgi of the component Web Management Interface. The manipulation of the argument action leads to missing authentication. The attack is possible to be carried out remotely. The exploit has been disclosed to the public and may be used.</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-99986" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+drm/amdkfd: fix doorbell allocation race creating duplicate allocations
+
+the check-and-allocate sequence on pdd->qpd.proc_doorbells is
+lockless at every call site of kfd_alloc_process_doorbells():
+kfd_get_process_doorbells() (mmap of /dev/kfd),
+kfd_ioctl_create_queue() and the criu restore path each test the
+pointer under different locking (or none), so two racing threads can
+both observe null and each allocate a doorbell bo and bitmap,
+orphaning one allocation and handing the two mappings different
+backing pages.
+
+move the serialization into kfd_alloc_process_doorbells() itself,
+using a new per-process-device mutex so all three call sites are
+covered regardless of their own locking.  the device-global
+kfd->doorbell_mutex is not suitable here: it is acquired under
+dqm->lock on the kernel-doorbell path (start_cpsch() -> pm_init() ->
+kq_initialize() -> kfd_get_kernel_doorbell()), so holding it across
+the sleeping allocations above would create a lock-ordering
+inversion with dqm->lock via ttm eviction, and it would also
+serialize doorbell setup of unrelated processes behind a
+device-wide lock for per-process state.
+
+this issue was discovered by tencent codebuddy security.
+
+v3 (felix kuehling):
+- removed unlocked check in kfd_get_process_doorbell flagged as
+  problematic by sashiko bot. fall back to the locked check inside
+  kfd_alloc_process_doorbells
+- added missing mutex_destroy
+v4 (felix kuehling):
+- removed unlocked checks around other kfd_alloc_process_doorbells calls
+
+(cherry picked from commit 4e27ba5ad5f76932d4f6cbacd25c81c2dd40ec4a)">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-99986" target="_blank">CVE-2026-99986</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-11-30 08:20:41 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+drm/amdkfd: fix doorbell allocation race creating duplicate allocations
+
+The check-and-allocate sequence on pdd->qpd.proc_doorbells is
+lockless at every call site of kfd_alloc_process_doorbells():
+kfd_get_process_doorbells() (mmap of /dev/kfd),
+kfd_ioctl_create_queue() and the CRIU restore path each test the
+pointer under different locking (or none), so two racing threads can
+both observe NULL and each allocate a doorbell BO and bitmap,
+orphaning one allocation and handing the two mappings different
+backing pages.
+
+Move the serialization into kfd_alloc_process_doorbells() itself,
+using a new per-process-device mutex so all three call sites are
+covered regardless of their own locking.  The device-global
+kfd->doorbell_mutex is not suitable here: it is acquired under
+dqm->lock on the kernel-doorbell path (start_cpsch() -> pm_init() ->
+kq_initialize() -> kfd_get_kernel_doorbell()), so holding it across
+the sleeping allocations above would create a lock-ordering
+inversion with dqm->lock via TTM eviction, and it would also
+serialize doorbell setup of unrelated processes behind a
+device-wide lock for per-process state.
+
+This issue was discovered by Tencent CodeBuddy Security.
+
+v3 (Felix Kuehling):
+- Removed unlocked check in kfd_get_process_doorbell flagged as
+  problematic by Sashiko Bot. Fall back to the locked check inside
+  kfd_alloc_process_doorbells
+- Added missing mutex_destroy
+v4 (Felix Kuehling):
+- Removed unlocked checks around other kfd_alloc_process_doorbells calls
+
+(cherry picked from commit 4e27ba5ad5f76932d4f6cbacd25c81c2dd40ec4a)</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-138423" data-description="a flaw has been found in youseries ureport up to 2.2.9. affected is the function convertjson of the file ureport2-console/src/main/java/com/bstek/ureport/console/html/htmlpreviewservletaction.java of the component html preview. executing a manipulation can lead to html injection. the attack can be executed remotely. the exploit has been published and may be used. the project was informed of the problem early through an issue report but has not responded yet.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-138423" target="_blank">CVE-2026-138423</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-11-30 07:17:48 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">LOW</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 3.5</p>
-                    <p>A flaw has been found in youseries UReport up to 2.2.9. Affected is the function convertJson of the file ureport2-console/src/main/java/com/bstek/ureport/console/html/HtmlPreviewServletAction.java of the component Html Preview. Executing a manipulation can lead to HTML injection. The attack can be executed remotely. The exploit has been published and may be used. The project was informed of the problem early through an issue report but has not responded yet.</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-99985" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+drm/amdkfd: don't drop an svm cwsr reference that was never taken
+
+when kfd_queue_acquire_buffers() fails, its error path calls
+kfd_queue_release_buffers(), which also drops a queue_refcount on the
+svm range at ctx_save_restore_area_address. the svm range is the last
+buffer acquired, and kfd_queue_buffer_svm_get() takes no reference when
+it fails, so on every error path this reference was never taken. if
+another queue of the process uses that cwsr range, its reference is
+dropped instead, and unmapping the range no longer evicts that queue
+while its cwsr area is unmapped from the gpu.
+
+on navi31, with queue a using an svm cwsr range: munmap() of the range
+logs
+
+  freeing queue vital buffer 0x..., queue evicted
+
+but after a create_queue that reuses a's cwsr address with an unmapped
+write pointer (-einval), the same munmap() leaves a running without the
+message.
+
+only put the bos on the acquire error path. the warning and the eviction
+are back after the failed create_queue.
+
+(cherry picked from commit 9a08122e6361ef73f4b512d5db9596d561305519)">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-99985" target="_blank">CVE-2026-99985</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-11-30 08:20:41 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+drm/amdkfd: don't drop an SVM CWSR reference that was never taken
+
+When kfd_queue_acquire_buffers() fails, its error path calls
+kfd_queue_release_buffers(), which also drops a queue_refcount on the
+SVM range at ctx_save_restore_area_address. The SVM range is the last
+buffer acquired, and kfd_queue_buffer_svm_get() takes no reference when
+it fails, so on every error path this reference was never taken. If
+another queue of the process uses that CWSR range, its reference is
+dropped instead, and unmapping the range no longer evicts that queue
+while its CWSR area is unmapped from the GPU.
+
+On navi31, with queue A using an SVM CWSR range: munmap() of the range
+logs
+
+  Freeing queue vital buffer 0x..., queue evicted
+
+but after a CREATE_QUEUE that reuses A's CWSR address with an unmapped
+write pointer (-EINVAL), the same munmap() leaves A running without the
+message.
+
+Only put the BOs on the acquire error path. The warning and the eviction
+are back after the failed CREATE_QUEUE.
+
+(cherry picked from commit 9a08122e6361ef73f4b512d5db9596d561305519)</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-138422" data-description="a vulnerability was detected in youseries ureport up to 2.2.9. this impacts an unknown function of the file html-preview.html of the component html preview. performing a manipulation of the argument _u results in html injection. remote exploitation of the attack is possible. the exploit is now public and may be used. the project was informed of the problem early through an issue report but has not responded yet.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-138422" target="_blank">CVE-2026-138422</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-11-30 07:17:48 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">LOW</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 3.5</p>
-                    <p>A vulnerability was detected in youseries UReport up to 2.2.9. This impacts an unknown function of the file html-preview.html of the component HTML Preview. Performing a manipulation of the argument _u results in HTML injection. Remote exploitation of the attack is possible. The exploit is now public and may be used. The project was informed of the problem early through an issue report but has not responded yet.</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-99984" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+drm/amdkfd: fix null deref in sdma hqd debugfs dump on gc 12.1
+
+reading the kfd hqd debugfs node (dqm_debugfs_hqds) on a gc_12_1_0 part
+oopses with a null pointer dereference:
+
+  bug: kernel null pointer dereference, address: 0000000000000000
+  rip: hqd_sdma_dump_v12_1+0x6a [amdgpu]
+  call trace:
+   dqm_debugfs_hqds+0x2da/0x360 [amdgpu]
+   kfd_debugfs_hqds_by_device+0x74/0xa0 [amdgpu]
+   seq_read ... __x64_sys_read
+
+get_sdma_rlc_reg_offset() assumes an interleaved layout where the second
+sdma per xcc lives in a separate sdma1_hwip register aperture. on
+gc_12_1_0 that aperture does not exist.
+
+rewrite get_sdma_rlc_reg_offset() to mirror sdma_v7_1_get_reg_offset():
+base the offset on adev->reg_offset[gc_hwip][xcc_id][0] and add the
+per-instance sdma1 offset for the odd instance.
+
+(cherry picked from commit 94b2c5b06d37adc0e9a23138252758657b64b58a)">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-99984" target="_blank">CVE-2026-99984</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-11-30 08:20:41 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+drm/amdkfd: fix NULL deref in SDMA HQD debugfs dump on GC 12.1
+
+Reading the KFD HQD debugfs node (dqm_debugfs_hqds) on a gc_12_1_0 part
+oopses with a NULL pointer dereference:
+
+  BUG: kernel NULL pointer dereference, address: 0000000000000000
+  RIP: hqd_sdma_dump_v12_1+0x6a [amdgpu]
+  Call Trace:
+   dqm_debugfs_hqds+0x2da/0x360 [amdgpu]
+   kfd_debugfs_hqds_by_device+0x74/0xa0 [amdgpu]
+   seq_read ... __x64_sys_read
+
+get_sdma_rlc_reg_offset() assumes an interleaved layout where the second
+SDMA per XCC lives in a separate SDMA1_HWIP register aperture. On
+gc_12_1_0 that aperture does not exist.
+
+Rewrite get_sdma_rlc_reg_offset() to mirror sdma_v7_1_get_reg_offset():
+base the offset on adev->reg_offset[GC_HWIP][xcc_id][0] and add the
+per-instance SDMA1 offset for the odd instance.
+
+(cherry picked from commit 94b2c5b06d37adc0e9a23138252758657b64b58a)</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-81069" data-description="dell secure connect gateway - virtual edition, versions prior to 5.36.00.16, contains a use of insufficiently random values vulnerability. a low privileged local attacker could potentially exploit this vulnerability, leading to information exposure.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-81069" target="_blank">CVE-2026-81069</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-11-30 06:18:05 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">LOW</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 2.5</p>
-                    <p>Dell Secure Connect Gateway - Virtual Edition, versions prior to 5.36.00.16, contains a Use of Insufficiently Random Values vulnerability. A low privileged local attacker could potentially exploit this vulnerability, leading to Information exposure.</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-99983" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+drm/amdgpu/gmc9: add extra type-2 tlb flush for gfx942/gfx950
+
+add extra type-2 tlb flush for gc 9.5.0, similar race condition was
+observed as vega20+xgmi. add to gc 9.4.3 and 9.4.4 too, as they share
+the same multi-xcd tlb topology.
+
+(cherry picked from commit 138cfb165ae6aa98c0767b431e718d1a8199db28)">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-99983" target="_blank">CVE-2026-99983</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-11-30 08:20:41 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+drm/amdgpu/gmc9: add extra type-2 TLB flush for gfx942/gfx950
+
+Add extra type-2 TLB flush for GC 9.5.0, similar race condition was
+observed as Vega20+XGMI. Add to GC 9.4.3 and 9.4.4 too, as they share
+the same multi-XCD TLB topology.
+
+(cherry picked from commit 138cfb165ae6aa98c0767b431e718d1a8199db28)</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-67094" data-description="hcl zie for web is affected by an autocomplete enabled vulnerability. this could allow sensitive information, such as usernames and email addresses, to be stored and suggested by the browser, potentially exposing this information to unauthorized users with access to the same browser profile.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-67094" target="_blank">CVE-2026-67094</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-11-30 06:18:04 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">LOW</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 3.7</p>
-                    <p>HCL ZIE for Web is affected by an Autocomplete Enabled vulnerability. This could allow sensitive information, such as usernames and email addresses, to be stored and suggested by the browser, potentially exposing this information to unauthorized users with access to the same browser profile.</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-99982" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+drm/amdkfd: wait for a gpu reset before freeing a bo
+
+when a gpu reset takes the reset domain, kfd eviction cannot unmap
+user queues: execute_queues_cpsch() fails its trylock with -eio, so
+the queues keep running until the asic is reset. the tlb flush is also
+skipped while the reset is in progress. if the process unmaps and frees
+a bo in that window, its pages are released while a queue can still
+access them through stale translations.
+
+on mi300x, munmap() then crashes in free_swap_cache() on a small bogus
+page pointer in its mmu_gather batch page:
+
+  bug: unable to handle page fault for address: 0000000000002900
+  rip: 0010:free_swap_cache+0x5/0xb0
+  call trace:
+   free_pages_and_swap_cache+0x3a/0x60
+   tlb_batch_pages_flush+0x43/0x80
+   tlb_flush_mmu+0x3d/0x110
+   zap_pte_range+0x80d/0xcd0
+   ...
+   do_vmi_align_munmap+0x3e8/0x5b0
+   do_vmi_munmap+0xdf/0x190
+   __vm_munmap+0xad/0x180
+   __x64_sys_munmap+0x1b/0x30
+
+in a traced crash the bogus pointer was the read pointer value of an sdma
+queue the process had just destroyed, at the read pointer's page offset:
+the queue's writeback landed in its freed rptr page after the page was
+reused as the batch page.
+
+commit f0b4440cdc18 ("drm/amdkfd: fix mode1 reset crash issue") fixed
+this race on process exit by waiting for the reset to complete before
+freeing the process's bos. free through the ioctl has the same race.
+wait for the reset there too, using the same helper.
+
+(cherry picked from commit 06ff8ce77726b15a98fcc285dd6005cb3f48558b)">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-99982" target="_blank">CVE-2026-99982</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-11-30 08:20:41 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+drm/amdkfd: wait for a GPU reset before freeing a BO
+
+When a GPU reset takes the reset domain, KFD eviction cannot unmap
+user queues: execute_queues_cpsch() fails its trylock with -EIO, so
+the queues keep running until the ASIC is reset. The TLB flush is also
+skipped while the reset is in progress. If the process unmaps and frees
+a BO in that window, its pages are released while a queue can still
+access them through stale translations.
+
+On MI300X, munmap() then crashes in free_swap_cache() on a small bogus
+page pointer in its mmu_gather batch page:
+
+  BUG: unable to handle page fault for address: 0000000000002900
+  RIP: 0010:free_swap_cache+0x5/0xb0
+  Call Trace:
+   free_pages_and_swap_cache+0x3a/0x60
+   tlb_batch_pages_flush+0x43/0x80
+   tlb_flush_mmu+0x3d/0x110
+   zap_pte_range+0x80d/0xcd0
+   ...
+   do_vmi_align_munmap+0x3e8/0x5b0
+   do_vmi_munmap+0xdf/0x190
+   __vm_munmap+0xad/0x180
+   __x64_sys_munmap+0x1b/0x30
+
+In a traced crash the bogus pointer was the read pointer value of an SDMA
+queue the process had just destroyed, at the read pointer's page offset:
+the queue's writeback landed in its freed rptr page after the page was
+reused as the batch page.
+
+commit f0b4440cdc18 ("drm/amdkfd: Fix mode1 reset crash issue") fixed
+this race on process exit by waiting for the reset to complete before
+freeing the process's BOs. Free through the ioctl has the same race.
+Wait for the reset there too, using the same helper.
+
+(cherry picked from commit 06ff8ce77726b15a98fcc285dd6005cb3f48558b)</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-67090" data-description="hcl zie for web is affected by an inadequate session timeout vulnerability, as user sessions remain active after more than 30 minutes of inactivity. this could allow an attacker with access to an unattended active session to reuse it, potentially gaining unauthorized access to the application.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-67090" target="_blank">CVE-2026-67090</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-11-30 06:18:04 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">LOW</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 3.7</p>
-                    <p>HCL ZIE for Web is affected by an Inadequate Session Timeout vulnerability, as user sessions remain active after more than 30 minutes of inactivity. This could allow an attacker with access to an unattended active session to reuse it, potentially gaining unauthorized access to the application.</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-99981" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+drm/amdgpu: wait for pending page table updates before switching a vm to cpu updates
+
+amdgpu_vm_make_compute() switches a vm from sdma to cpu page table
+updates when a kfd process acquires it. it syncs "with the last sdma
+update/clear" through amdgpu_bo_sync_wait() on the root pd, but that
+walks the reservation with dma_resv_usage_read, and the clears of the
+vm's page tables (the root pd from amdgpu_vm_init(), and the pds/pts
+the seq64 mapping allocates at the render node's open) are added there
+by amdgpu_vm_sdma_commit() with dma_resv_usage_bookkeep only:
+amdgpu_vm_pt_clear() commits them with a null fence, so they do not
+reach vm->last_update. the cpu path's own waits (amdgpu_vm_cpu_update(),
+amdgpu_bo_kmap()) use dma_resv_usage_kernel. none of them waits for a
+clear that is still queued.
+
+when one is, the cpu writes the first entries of the new compute vm (the
+kfd trap handler's tba/tma page at amdgpu_va_reserved_trap_start, mapped
+during acquire_vm) into a page directory the sdma then clears. the
+entries are gone, the handler's page is unmapped, and the first wave
+save of any queue of the process faults in the sqc instruction fetch at
+the handler's address (gcvm_l2_protection_fault_status 0x008012b1,
+permission_faults 0xb). the mes then fails remove_queue and suspend, and
+the device takes a mode1 reset with vram lost on 7.2.9; on 7.3-rc6 the
+queue is reset instead.
+
+the window is the time between the render node's open and acquire_vm.
+rocr spends milliseconds there and is practically never hit; a minimal
+kfd client that opens the render node and acquires the vm at once is hit
+most of the time. on a radeon ai pro r9700 (gfx1201, resizable bar, so
+vm_update_mode defaults to cpu updates for compute vms), a wave reading
+the trap handler's page right after queue creation found it unmapped in
+8 of 12 runs; a 5 ms sleep between the open and acquire_vm made that 0
+of 9, and the same sleep after queue creation instead 3 of 3.
+
+the wait covered these jobs until commit 926c79ad6ecd ("drm/amdgpu:
+promote the implicit sync to the dependent read fences") narrowed
+amdgpu_sync_resv() from dma_resv_usage_bookkeep to dma_resv_usage_read;
+the vm's page table jobs have been added with bookkeep since commit
+4247084057cf ("drm/amdgpu: use dma_resv_usage_bookkeep v2"), so from
+v6.16 on the sync in amdgpu_vm_make_compute() waits for nothing of
+them.
+
+record the clears in vm->last_update, as amdgpu_vm_update_pdes() does
+with its updates, and wait for it, uninterruptibly, before switching the
+update functions. the clears all go through vm->delayed, so the last one
+covers the earlier ones; immediate clears are not recorded, as before.
+
+with this, on 7.3-rc6 and on 7.2.9, the same client reads the handler
+10 of 10 times, 8 busy queues on the 4 compute slots complete in 5 of 5
+runs on 7.3-rc6 and 3 of 3 on 7.2.9 (1 of 6 before), 16 and 32 queues
+complete on 7.3-rc6, and two processes with 8 queues each complete
+together on both, with no fault.
+
+(cherry picked from commit 9ec91b35baba45209c3fcd00f086224a158dd512)">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-99981" target="_blank">CVE-2026-99981</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-11-30 08:20:41 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+drm/amdgpu: wait for pending page table updates before switching a VM to CPU updates
+
+amdgpu_vm_make_compute() switches a VM from SDMA to CPU page table
+updates when a KFD process acquires it. It syncs "with the last SDMA
+update/clear" through amdgpu_bo_sync_wait() on the root PD, but that
+walks the reservation with DMA_RESV_USAGE_READ, and the clears of the
+VM's page tables (the root PD from amdgpu_vm_init(), and the PDs/PTs
+the seq64 mapping allocates at the render node's open) are added there
+by amdgpu_vm_sdma_commit() with DMA_RESV_USAGE_BOOKKEEP only:
+amdgpu_vm_pt_clear() commits them with a NULL fence, so they do not
+reach vm->last_update. The CPU path's own waits (amdgpu_vm_cpu_update(),
+amdgpu_bo_kmap()) use DMA_RESV_USAGE_KERNEL. None of them waits for a
+clear that is still queued.
+
+When one is, the CPU writes the first entries of the new compute VM (the
+KFD trap handler's TBA/TMA page at AMDGPU_VA_RESERVED_TRAP_START, mapped
+during ACQUIRE_VM) into a page directory the SDMA then clears. The
+entries are gone, the handler's page is unmapped, and the first wave
+save of any queue of the process faults in the SQC instruction fetch at
+the handler's address (GCVM_L2_PROTECTION_FAULT_STATUS 0x008012B1,
+PERMISSION_FAULTS 0xb). The MES then fails REMOVE_QUEUE and SUSPEND, and
+the device takes a MODE1 reset with VRAM lost on 7.2.9; on 7.3-rc6 the
+queue is reset instead.
+
+The window is the time between the render node's open and ACQUIRE_VM.
+ROCr spends milliseconds there and is practically never hit; a minimal
+KFD client that opens the render node and acquires the VM at once is hit
+most of the time. On a Radeon AI PRO R9700 (gfx1201, Resizable BAR, so
+vm_update_mode defaults to CPU updates for compute VMs), a wave reading
+the trap handler's page right after queue creation found it unmapped in
+8 of 12 runs; a 5 ms sleep between the open and ACQUIRE_VM made that 0
+of 9, and the same sleep after queue creation instead 3 of 3.
+
+The wait covered these jobs until commit 926c79ad6ecd ("drm/amdgpu:
+promote the implicit sync to the dependent read fences") narrowed
+amdgpu_sync_resv() from DMA_RESV_USAGE_BOOKKEEP to DMA_RESV_USAGE_READ;
+the VM's page table jobs have been added with BOOKKEEP since commit
+4247084057cf ("drm/amdgpu: use DMA_RESV_USAGE_BOOKKEEP v2"), so from
+v6.16 on the sync in amdgpu_vm_make_compute() waits for nothing of
+them.
+
+Record the clears in vm->last_update, as amdgpu_vm_update_pdes() does
+with its updates, and wait for it, uninterruptibly, before switching the
+update functions. The clears all go through vm->delayed, so the last one
+covers the earlier ones; immediate clears are not recorded, as before.
+
+With this, on 7.3-rc6 and on 7.2.9, the same client reads the handler
+10 of 10 times, 8 busy queues on the 4 compute slots complete in 5 of 5
+runs on 7.3-rc6 and 3 of 3 on 7.2.9 (1 of 6 before), 16 and 32 queues
+complete on 7.3-rc6, and two processes with 8 queues each complete
+together on both, with no fault.
+
+(cherry picked from commit 9ec91b35baba45209c3fcd00f086224a158dd512)</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-66991" data-description="cookie missing httponly and samesite attributes vulnerability affects hcl zie for web as the the application sets sensitive session cookies (e.g., jsessionid) without the httponly and samesite attributes, although the secure flag is enabled. this exposes cookies to potential theft through xss attacks and increases the risk of csrf attacks, as cookies may be included in cross-site requests. configure httponly to prevent javascript access and samesite (strict or lax, as appropriate) to restrict cross-site cookie transmission.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-66991" target="_blank">CVE-2026-66991</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-11-30 06:18:04 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">LOW</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 3.1</p>
-                    <p>Cookie Missing HttpOnly and SameSite Attributes vulnerability affects HCL ZIE for Web as the the application sets sensitive session cookies (e.g., JSESSIONID) without the HttpOnly and SameSite attributes, although the Secure flag is enabled. This exposes cookies to potential theft through XSS attacks and increases the risk of CSRF attacks, as cookies may be included in cross-site requests. Configure HttpOnly to prevent JavaScript access and SameSite (Strict or Lax, as appropriate) to restrict cross-site cookie transmission.</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-99980" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+netdev: hide the netdev_priv() origin from gcc in netdev_from_priv()
+
+gcc 15.1 and later can compute an object size of 0 for a pointer that
+container_of() derives from a pointer into a __counted_by flexible array
+member[1]; clang gets it right. netdev_from_priv() does this with struct
+net_device's "priv" array, so when gcc can see that its argument came
+from netdev_priv(), fortify_source sees a zero-sized net_device. since
+commit 9027497a25e3c ("team: use netdev_from_priv()"), adding a port of
+another type to a team device can then fail the memcpy() to
+"dev->broadcast" in team_setup_by_port(), which gcc sees through after
+inlining team_port_add() into team_add_slave():
+
+  memcpy: detected buffer overflow: 4 byte write of buffer size 0
+  ...
+  kernel bug at lib/string_helpers.c:1044!
+  ...
+  call trace:
+   <task>
+   team_add_slave.cold+0x88/0x201
+   do_set_master+0x11c/0x180
+   do_setlink.isra.0+0x3a4/0x1410
+
+whether gcc inlines that far depends on the architecture and the
+configuration. it does on ppc64le, where this was reported, and on
+x86_64 with defconfig plus hardening.config or with debian's
+configuration, but not with allmodconfig.
+
+hide where "priv" came from with optimizer_hide_var(), so gcc sees a
+net_device of unknown size whose members have their declared sizes. (an
+"unknown" size is considered uncheckable by fortify.)  fortify still
+bounds writes to members; only the whole-object size becomes unknown,
+as it already is for any net_device pointer gcc can't trace to its
+allocation. in an extracted poc, the __builtin_dynamic_object_size()
+of "dev->broadcast" for the two types fortify sees, before and after
+this patch:
+
+                                   gcc 16.2.0      clang 22 and 24
+                                 before   after
+  plain pointer, whole object   unknown  unknown        44
+  container_of(), whole object        0  unknown        44
+  container_of(), member              0       32        32
+
+in addition to getting the bogus "0" fixed in gcc, i'll be following up
+to solve the whole-object visiblity disparity as well.
+
+build tested with gcc 16.2.0: arch=x86_64 defconfig with hardening.config,
+config_net_team=y, and config_net_ipgre=y; arch=arm64 defconfig with
+hardening.config, config_net_team=y, config_ppp=y, and config_net_airoha=m;
+and drivers/net/team/, drivers/net/ppp/, and drivers/net/ethernet/airoha/
+in arch=x86_64 allmodconfig. under qemu, the x86_64 kernel hits the bug
+above when adding the gre fallback device "gre0" as a port of a new team
+device without this patch, and adds it with the patch.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-99980" target="_blank">CVE-2026-99980</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-11-30 08:20:41 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+netdev: Hide the netdev_priv() origin from GCC in netdev_from_priv()
+
+GCC 15.1 and later can compute an object size of 0 for a pointer that
+container_of() derives from a pointer into a __counted_by flexible array
+member[1]; Clang gets it right. netdev_from_priv() does this with struct
+net_device's "priv" array, so when GCC can see that its argument came
+from netdev_priv(), FORTIFY_SOURCE sees a zero-sized net_device. Since
+commit 9027497a25e3c ("team: use netdev_from_priv()"), adding a port of
+another type to a team device can then fail the memcpy() to
+"dev->broadcast" in team_setup_by_port(), which GCC sees through after
+inlining team_port_add() into team_add_slave():
+
+  memcpy: detected buffer overflow: 4 byte write of buffer size 0
+  ...
+  kernel BUG at lib/string_helpers.c:1044!
+  ...
+  Call Trace:
+   <TASK>
+   team_add_slave.cold+0x88/0x201
+   do_set_master+0x11c/0x180
+   do_setlink.isra.0+0x3a4/0x1410
+
+Whether GCC inlines that far depends on the architecture and the
+configuration. It does on ppc64le, where this was reported, and on
+x86_64 with defconfig plus hardening.config or with Debian's
+configuration, but not with allmodconfig.
+
+Hide where "priv" came from with OPTIMIZER_HIDE_VAR(), so GCC sees a
+net_device of unknown size whose members have their declared sizes. (An
+"unknown" size is considered uncheckable by FORTIFY.)  FORTIFY still
+bounds writes to members; only the whole-object size becomes unknown,
+as it already is for any net_device pointer GCC can't trace to its
+allocation. In an extracted PoC, the __builtin_dynamic_object_size()
+of "dev->broadcast" for the two types FORTIFY sees, before and after
+this patch:
+
+                                   GCC 16.2.0      Clang 22 and 24
+                                 before   after
+  plain pointer, whole object   unknown  unknown        44
+  container_of(), whole object        0  unknown        44
+  container_of(), member              0       32        32
+
+In addition to getting the bogus "0" fixed in GCC, I'll be following up
+to solve the whole-object visiblity disparity as well.
+
+Build tested with GCC 16.2.0: ARCH=x86_64 defconfig with hardening.config,
+CONFIG_NET_TEAM=y, and CONFIG_NET_IPGRE=y; ARCH=arm64 defconfig with
+hardening.config, CONFIG_NET_TEAM=y, CONFIG_PPP=y, and CONFIG_NET_AIROHA=m;
+and drivers/net/team/, drivers/net/ppp/, and drivers/net/ethernet/airoha/
+in ARCH=x86_64 allmodconfig. Under QEMU, the x86_64 kernel hits the BUG
+above when adding the GRE fallback device "gre0" as a port of a new team
+device without this patch, and adds it with the patch.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-138421" data-description="a security vulnerability has been detected in youseries ureport up to 2.2.9. this affects the function savereportfile of the file ureport2-console/src/main/java/com/bstek/ureport/console/designer/designerservletaction.java. such manipulation of the argument file leads to cross site scripting. the attack may be launched remotely. the exploit has been disclosed publicly and may be used. the project was informed of the problem early through an issue report but has not responded yet.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-138421" target="_blank">CVE-2026-138421</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-11-30 06:18:04 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">LOW</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 3.5</p>
-                    <p>A security vulnerability has been detected in youseries UReport up to 2.2.9. This affects the function saveReportFile of the file ureport2-console/src/main/java/com/bstek/ureport/console/designer/DesignerServletAction.java. Such manipulation of the argument File leads to cross site scripting. The attack may be launched remotely. The exploit has been disclosed publicly and may be used. The project was informed of the problem early through an issue report but has not responded yet.</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-99979" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+ipv6: remove ifaddr from hash during ifdown list cleanup
+
+addrconf_ifdown() clears the address hash before snapshotting the
+per-device address list. a concurrent ipv6_add_addr() can publish an
+address after the hash scan and before the list snapshot.
+
+the ifdown path then removes the address from the device list and drops
+the list-owned reference while it is still linked in the hash. once the
+remaining references are released, inet6_ifa_finish_destroy() warns, but
+a dead address continues to kfree_rcu(). the hash therefore points to
+freed memory that later rcu walkers can dereference.
+
+this follow-on was found by source review and was not separately
+triggered at runtime.
+
+remove each non-kept address from the hash immediately before removing
+it from the per-device list. keeping it hashed through the delete
+notification blocks same-address publication until netdev_down has been
+delivered. hlist_del_init_rcu() is safe when the earlier hash scan
+already removed the address.
+
+this handles a late publisher captured by the list snapshot. the next
+change serializes publication with teardown so an add cannot miss both
+observations. both changes are required when backporting the complete fix.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-99979" target="_blank">CVE-2026-99979</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-11-30 08:20:40 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+ipv6: remove ifaddr from hash during ifdown list cleanup
+
+addrconf_ifdown() clears the address hash before snapshotting the
+per-device address list. A concurrent ipv6_add_addr() can publish an
+address after the hash scan and before the list snapshot.
+
+The ifdown path then removes the address from the device list and drops
+the list-owned reference while it is still linked in the hash. Once the
+remaining references are released, inet6_ifa_finish_destroy() warns, but
+a DEAD address continues to kfree_rcu(). The hash therefore points to
+freed memory that later RCU walkers can dereference.
+
+This follow-on was found by source review and was not separately
+triggered at runtime.
+
+Remove each non-kept address from the hash immediately before removing
+it from the per-device list. Keeping it hashed through the delete
+notification blocks same-address publication until NETDEV_DOWN has been
+delivered. hlist_del_init_rcu() is safe when the earlier hash scan
+already removed the address.
+
+This handles a late publisher captured by the list snapshot. The next
+change serializes publication with teardown so an add cannot miss both
+observations. Both changes are required when backporting the complete fix.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-138420" data-description="a weakness has been identified in youseries ureport up to 2.2.9. the impacted element is the function buildexceptionmessage of the file ureport2-console/src/main/java/com/bstek/ureport/console/html/htmlpreviewservletaction.java of the component html preview report renderer. this manipulation causes html injection. the attack may be initiated remotely. the exploit has been made available to the public and could be used for attacks. the project was informed of the problem early through an issue report but has not responded yet.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-138420" target="_blank">CVE-2026-138420</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-11-30 06:18:03 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">LOW</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 3.5</p>
-                    <p>A weakness has been identified in youseries UReport up to 2.2.9. The impacted element is the function buildExceptionMessage of the file ureport2-console/src/main/java/com/bstek/ureport/console/html/HtmlPreviewServletAction.java of the component HTML Preview Report Renderer. This manipulation causes HTML injection. The attack may be initiated remotely. The exploit has been made available to the public and could be used for attacks. The project was informed of the problem early through an issue report but has not responded yet.</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-99978" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+ipv6: serialize address publication with device teardown
+
+ipv6_add_addr() checks idev state before allocating an ifaddr, but
+publishes the object later. addrconf_ifdown() can mark and detach the
+idev between the check and publication.
+
+this happens when a non-loopback device mtu falls below ipv6_min_mtu. a
+forced interleaving published an address on a dead idev, and
+ipv6_get_ifaddr() still returned it after teardown. later device deletion
+remained blocked with:
+
+  unregister_netdevice: waiting for ac0 to become free. usage count = 3
+
+protect the dead indication with idev->lock and keep that lock across
+both hash and device-list publication. recheck dead before publishing;
+if teardown wins the lock, reject the unpublished object.
+
+non-unregister teardown does not set dead. the preceding change covers an
+add that misses the initial hash scan but reaches the per-device list
+snapshot. both changes are required when backporting this fix.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-99978" target="_blank">CVE-2026-99978</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-11-30 08:20:40 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+ipv6: serialize address publication with device teardown
+
+ipv6_add_addr() checks idev state before allocating an ifaddr, but
+publishes the object later. addrconf_ifdown() can mark and detach the
+idev between the check and publication.
+
+This happens when a non-loopback device MTU falls below IPV6_MIN_MTU. A
+forced interleaving published an address on a dead idev, and
+ipv6_get_ifaddr() still returned it after teardown. Later device deletion
+remained blocked with:
+
+  unregister_netdevice: waiting for ac0 to become free. Usage count = 3
+
+Protect the dead indication with idev->lock and keep that lock across
+both hash and device-list publication. Recheck dead before publishing;
+if teardown wins the lock, reject the unpublished object.
+
+Non-unregister teardown does not set dead. The preceding change covers an
+add that misses the initial hash scan but reaches the per-device list
+snapshot. Both changes are required when backporting this fix.</p>
                 </div>
         
             </div>
