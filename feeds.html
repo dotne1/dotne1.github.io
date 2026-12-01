@@ -34,176 +34,208 @@
             <div class="feed-preview" id="cveFeed">
                 <div class="feed-header">Latest Vulnerabilities</div>
     
-                <div class="cve-entry" data-cve-id="CVE-2026-97403" data-description="missing authorization vulnerability in havelsan a.ş. liman mys allows accessing functionality not properly constrained by acls.
+                <div class="cve-entry" data-cve-id="CVE-2026-86086" data-description="the config_userspace syscall verifier for getsockopt() in subsys/net/lib/sockets/sockets.c dereferenced the caller-supplied optlen pointer without validating it. z_vrfy_zsock_getsockopt() began with net_socklen_t kernel_optlen = (net_socklen_t )optlen;, reading four bytes through an unprivileged thread's pointer while executing in supervisor mode, before any k_syscall_memory_read or k_usermode_from_copy() check. every sibling verifier in the same file — z_vrfy_zsock_accept(), z_vrfy_zsock_recvfrom(), z_vrfy_zsock_getpeername(), z_vrfy_zsock_getsockname() — validated the equivalent addrlen pointer correctly; getsockopt was the sole outlier.
 
-this issue affects liman mys: before 2.3.5 - 1132.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-97403" target="_blank">CVE-2026-97403</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-01 08:18:23 CDT</p>
+zsock_getsockopt() is declared __syscall in include/zephyr/net/socket.h, so any user-mode thread holding (or able to create) a socket can invoke it directly with an arbitrary pointer value. no preparation, race, or heap grooming is required: a single call is enough. the issue is only present in builds with config_userspace=y and config_net_sockets=y, which is precisely the configuration intended to contain an untrusted thread.
+
+the word read is not returned to the caller directly: the trailing k_usermode_to_copy() writes the updated length back through optlen itself, and for a kernel address that write is rejected with a kernel oops. the leak is instead an oracle. the word read through optlen becomes the length checked by k_syscall_memory_write(optval, kernel_optlen): a value larger than the caller's writable span at optval fails cleanly with -eperm, while a smaller one proceeds to the oopsing write-back (or, for a large value, to a failed k_usermode_alloc_from_copy()). a thread can therefore learn whether a chosen kernel word is below a chosen threshold, but every "yes" answer costs a fatal error, which keeps the disclosure limited. that fatal error is the larger impact: the default k_sys_fatal_error_handler() halts or warm-reboots the whole system on a kernel oops rather than aborting only the offending thread, and passing null or an address not mapped for supervisor access as optlen faults in supervisor mode with the same result. the subsequent length-bounded copies remain checked, so there is no out-of-bounds write.
+
+the fix replaces the raw dereference with k_oops(k_usermode_from_copy(&kernel_optlen, optlen, sizeof(net_socklen_t))), which validates read access before copying and turns a malicious pointer into a clean kernel oops on the calling thread.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-86086" target="_blank">CVE-2026-86086</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-01 09:18:11 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 6.1</p>
+                    <p>The CONFIG_USERSPACE syscall verifier for getsockopt() in subsys/net/lib/sockets/sockets.c dereferenced the caller-supplied optlen pointer without validating it. z_vrfy_zsock_getsockopt() began with net_socklen_t kernel_optlen = (net_socklen_t )optlen;, reading four bytes through an unprivileged thread's pointer while executing in supervisor mode, before any K_SYSCALL_MEMORY_READ or k_usermode_from_copy() check. Every sibling verifier in the same file — z_vrfy_zsock_accept(), z_vrfy_zsock_recvfrom(), z_vrfy_zsock_getpeername(), z_vrfy_zsock_getsockname() — validated the equivalent addrlen pointer correctly; getsockopt was the sole outlier.
+
+zsock_getsockopt() is declared __syscall in include/zephyr/net/socket.h, so any user-mode thread holding (or able to create) a socket can invoke it directly with an arbitrary pointer value. No preparation, race, or heap grooming is required: a single call is enough. The issue is only present in builds with CONFIG_USERSPACE=y and CONFIG_NET_SOCKETS=y, which is precisely the configuration intended to contain an untrusted thread.
+
+The word read is not returned to the caller directly: the trailing k_usermode_to_copy() writes the updated length back through optlen itself, and for a kernel address that write is rejected with a kernel oops. The leak is instead an oracle. The word read through optlen becomes the length checked by K_SYSCALL_MEMORY_WRITE(optval, kernel_optlen): a value larger than the caller's writable span at optval fails cleanly with -EPERM, while a smaller one proceeds to the oopsing write-back (or, for a large value, to a failed k_usermode_alloc_from_copy()). A thread can therefore learn whether a chosen kernel word is below a chosen threshold, but every "yes" answer costs a fatal error, which keeps the disclosure limited. That fatal error is the larger impact: the default k_sys_fatal_error_handler() halts or warm-reboots the whole system on a kernel oops rather than aborting only the offending thread, and passing NULL or an address not mapped for supervisor access as optlen faults in supervisor mode with the same result. The subsequent length-bounded copies remain checked, so there is no out-of-bounds write.
+
+The fix replaces the raw dereference with K_OOPS(k_usermode_from_copy(&kernel_optlen, optlen, sizeof(net_socklen_t))), which validates read access before copying and turns a malicious pointer into a clean kernel oops on the calling thread.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-141297" data-description="postiz checked an organization's remaining ai image credits separately from recording their use. overlapping image generation requests could be approved against the same remaining balance, allowing generation beyond the monthly allowance.
+
+the issue affects usage within the caller's own organization. in the reported test, 38 image generations succeeded on a plan with a monthly allowance of 20.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-141297" target="_blank">CVE-2026-141297</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-01 09:18:10 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">LOW</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 3.1</p>
+                    <p>Postiz checked an organization's remaining AI image credits separately from recording their use. Overlapping image generation requests could be approved against the same remaining balance, allowing generation beyond the monthly allowance.
+
+The issue affects usage within the caller's own organization. In the reported test, 38 image generations succeeded on a plan with a monthly allowance of 20.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-141294" data-description="postiz sanitizes post content when it is saved and again when the public preview page renders it, keeping only an allowlist of tags and attributes. the sanitizer still let every data and aria attribute through, whatever its name or value. the preview page includes a tooltip component that renders the html found in the data-tooltip-html attribute of any element in the page that refers to it.
+
+a post containing an element with those tooltip attributes was therefore stored and rendered unchanged, and when a visitor moved the mouse over it, the tooltip inserted the attribute's markup into the page as live html. the script runs on the application's origin with the visitor's session.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-141294" target="_blank">CVE-2026-141294</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-01 09:18:10 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 7.6</p>
+                    <p>Postiz sanitizes post content when it is saved and again when the public preview page renders it, keeping only an allowlist of tags and attributes. The sanitizer still let every data and aria attribute through, whatever its name or value. The preview page includes a tooltip component that renders the HTML found in the data-tooltip-html attribute of any element in the page that refers to it.
+
+A post containing an element with those tooltip attributes was therefore stored and rendered unchanged, and when a visitor moved the mouse over it, the tooltip inserted the attribute's markup into the page as live HTML. The script runs on the application's origin with the visitor's session.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-141291" data-description="when a sign-in or registration request failed, postiz sent the error message back as the response body with the default html content type. one of those messages included the requested authentication provider name exactly as it was sent, and both endpoints accepted cross-site form submissions, so a page on any site could post a provider name containing markup and have the browser render the answer as a document on the api origin.
+
+other errors returned by the same endpoints can also quote request data, so the issue was not limited to the provider name. the script runs with the member's session on that origin and can call any dashboard route the member may use.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-141291" target="_blank">CVE-2026-141291</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-01 09:18:10 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 8.2</p>
+                    <p>When a sign-in or registration request failed, Postiz sent the error message back as the response body with the default HTML content type. One of those messages included the requested authentication provider name exactly as it was sent, and both endpoints accepted cross-site form submissions, so a page on any site could post a provider name containing markup and have the browser render the answer as a document on the API origin.
+
+Other errors returned by the same endpoints can also quote request data, so the issue was not limited to the provider name. The script runs with the member's session on that origin and can call any dashboard route the member may use.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-141289" data-description="to preview a post, postiz converts its content to the plain text that will be published, which strips tags and then decodes encoded angle brackets back into characters. the editor's preview panes then inserted that text into the page as html. markup written with entities in a post therefore passed every sanitizing step as harmless text and became a live element only in the preview.
+
+post text can come from the owner of an rss feed that the organization follows with auto post, without any postiz account, or from another member of the organization through a draft or a default signature. a member who opens such a post in the editor runs the script with their own session. the reddit preview rendered post content as html without any stripping.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-141289" target="_blank">CVE-2026-141289</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-01 09:18:10 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 6.9</p>
+                    <p>To preview a post, Postiz converts its content to the plain text that will be published, which strips tags and then decodes encoded angle brackets back into characters. The editor's preview panes then inserted that text into the page as HTML. Markup written with entities in a post therefore passed every sanitizing step as harmless text and became a live element only in the preview.
+
+Post text can come from the owner of an RSS feed that the organization follows with Auto Post, without any Postiz account, or from another member of the organization through a draft or a default signature. A member who opens such a post in the editor runs the script with their own session. The Reddit preview rendered post content as HTML without any stripping.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-141287" data-description="a discord channel in postiz is a discord server that the organization added the instance's bot to. when publishing a post or its comments, postiz sent the message to the channel id stored in the post's settings and signed the request with the one bot token the instance uses for every organization. it did not check that the channel belongs to the server the organization connected; only the editor's channel list limited the choice.
+
+a user who saved a post through the dashboard, the public api or the mcp tools with the id of a channel in another organization's server therefore had the bot post their content there. the value was also placed into the request path without a format check.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-141287" target="_blank">CVE-2026-141287</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-01 09:18:10 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 5.0</p>
+                    <p>A Discord channel in Postiz is a Discord server that the organization added the instance's bot to. When publishing a post or its comments, Postiz sent the message to the channel id stored in the post's settings and signed the request with the one bot token the instance uses for every organization. It did not check that the channel belongs to the server the organization connected; only the editor's channel list limited the choice.
+
+A user who saved a post through the dashboard, the public API or the MCP tools with the id of a channel in another organization's server therefore had the bot post their content there. The value was also placed into the request path without a format check.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-141285" data-description="all telegram channels of an instance are published through one bot, and a connected telegram channel is the id of a chat the bot is in. the dashboard asks the user to post a connect command in the chat to prove control of it, but the server kept no record of that pairing. the connect request accepted any chat id or username, and the endpoint that looks up the pairing returned the chat id behind a connect word to any signed-in user who named the word.
+
+a user could therefore add another organization's chat as a channel of their own organization, either by naming it directly or by replaying a connect word seen in the chat, and publish into it through the shared bot. the owner of the chat is not notified.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-141285" target="_blank">CVE-2026-141285</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-01 09:18:09 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 5.0</p>
+                    <p>All Telegram channels of an instance are published through one bot, and a connected Telegram channel is the id of a chat the bot is in. The dashboard asks the user to post a connect command in the chat to prove control of it, but the server kept no record of that pairing. The connect request accepted any chat id or username, and the endpoint that looks up the pairing returned the chat id behind a connect word to any signed-in user who named the word.
+
+A user could therefore add another organization's chat as a channel of their own organization, either by naming it directly or by replaying a connect word seen in the chat, and publish into it through the shared bot. The owner of the chat is not notified.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-141283" data-description="when a person signs up with a social provider, postiz redeems the authorization code with its own client credentials and hands the browser a provider token, which the sign-up form sends back to complete registration. the login and registration endpoints accepted any provider access token in that field and only asked the provider whose token it was, without checking which application it had been issued to.
+
+an access token that the same provider issued to a different application for the same person was therefore enough to open that person's postiz session, with all of their organizations, channels and the organization api key. the same token sent to the registration endpoint for a person without an account created an account tied to their provider identity, which their later genuine sign-ins would land in. accounts that sign in with e-mail and password, and apple sign-in, are not affected.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-141283" target="_blank">CVE-2026-141283</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-01 09:18:09 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 8.1</p>
+                    <p>When a person signs up with a social provider, Postiz redeems the authorization code with its own client credentials and hands the browser a provider token, which the sign-up form sends back to complete registration. The login and registration endpoints accepted any provider access token in that field and only asked the provider whose token it was, without checking which application it had been issued to.
+
+An access token that the same provider issued to a different application for the same person was therefore enough to open that person's Postiz session, with all of their organizations, channels and the organization API key. The same token sent to the registration endpoint for a person without an account created an account tied to their provider identity, which their later genuine sign-ins would land in. Accounts that sign in with e-mail and password, and Apple sign-in, are not affected.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-141281" data-description="when publishing to wordpress, postiz sends the post to the site's rest api with the user name and application password stored for the channel, at a path built from the post type chosen in the editor. the server took that value from the post's settings without encoding it or checking it against the site's post types, so the caller controlled the route, further path segments and the query string.
+
+any member who can create posts for the channel, as well as a holder of the organization's api key, an approved app or the mcp tools, could therefore send authenticated requests to other routes of the site, such as the one that creates users. the application password is not otherwise shown to members. only channels of the caller's own organization are affected.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-141281" target="_blank">CVE-2026-141281</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-01 09:18:09 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 8.5</p>
+                    <p>When publishing to WordPress, Postiz sends the post to the site's REST API with the user name and application password stored for the channel, at a path built from the post type chosen in the editor. The server took that value from the post's settings without encoding it or checking it against the site's post types, so the caller controlled the route, further path segments and the query string.
+
+Any member who can create posts for the channel, as well as a holder of the organization's API key, an approved app or the MCP tools, could therefore send authenticated requests to other routes of the site, such as the one that creates users. The application password is not otherwise shown to members. Only channels of the caller's own organization are affected.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-141252" data-description="crowi before v2.0.0-alpha.30 contains an authorization bypass vulnerability in its real-time collaboration functionality that allows a user whose page access was revoked to continue modifying that page using a previously issued collaboration/websocket credential, because the collaboration authentication path does not re-check the current page acl and acl revocation does not advance the collablifecycleversion lifecycle epoch. attackers with a legitimately issued but now-revoked collaboration token can authenticate to the collaboration layer for up to approximately 300 seconds and submit page modifications that persist as new page updates, resulting in unauthorized content changes.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-141252" target="_blank">CVE-2026-141252</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-01 09:18:09 CDT</p>
                     <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
                     <p><span class="feed-label">CVSS Score:</span> 6.5</p>
-                    <p>Missing Authorization vulnerability in HAVELSAN A.Ş. Liman MYS allows Accessing Functionality Not Properly Constrained by ACLs.
-
-This issue affects Liman MYS: before 2.3.5 - 1132.</p>
+                    <p>Crowi before v2.0.0-alpha.30 contains an authorization bypass vulnerability in its real-time collaboration functionality that allows a user whose page access was revoked to continue modifying that page using a previously issued collaboration/WebSocket credential, because the collaboration authentication path does not re-check the current page ACL and ACL revocation does not advance the collabLifecycleVersion lifecycle epoch. Attackers with a legitimately issued but now-revoked collaboration token can authenticate to the collaboration layer for up to approximately 300 seconds and submit page modifications that persist as new page updates, resulting in unauthorized content changes.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-88913" data-description="a maliciously crafted f3d file, when opened in the autodesk fusion desktop application and processed during b-rep geometry restoration, can trigger a heap-based overflow vulnerability. a malicious actor may leverage this vulnerability to execute arbitrary code in the context of the current process.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-88913" target="_blank">CVE-2026-88913</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-01 08:18:23 CDT</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-140422" data-description="artex 0.4.0 before 0.5.0 contains an authentication bypass vulnerability that allows unauthenticated remote attackers to claim the admin account by calling the first-run /api/auth/init endpoint without a setup token. attackers can set the admin password on uninitialized instances exposed on port 8787 to control tasks, findings, uploaded files, stored llm api keys, and task credentials.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-140422" target="_blank">CVE-2026-140422</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-01 09:18:09 CDT</p>
                     <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 7.8</p>
-                    <p>A maliciously crafted F3D file, when opened in the Autodesk Fusion desktop application and processed during B-rep geometry restoration, can trigger a Heap-Based Overflow vulnerability. A malicious actor may leverage this vulnerability to execute arbitrary code in the context of the current process.</p>
+                    <p><span class="feed-label">CVSS Score:</span> 8.1</p>
+                    <p>ARTEX 0.4.0 before 0.5.0 contains an authentication bypass vulnerability that allows unauthenticated remote attackers to claim the admin account by calling the first-run /api/auth/init endpoint without a setup token. Attackers can set the admin password on uninitialized instances exposed on port 8787 to control tasks, findings, uploaded files, stored LLM API keys, and task credentials.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-88911" data-description="a maliciously crafted f3d file containing a malformed softimage pic decal texture, when opened in the autodesk fusion desktop application, can trigger a heap-based overflow vulnerability. a malicious actor may leverage this vulnerability to execute arbitrary code in the context of the current process.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-88911" target="_blank">CVE-2026-88911</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-01 08:18:23 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 7.8</p>
-                    <p>A maliciously crafted F3D file containing a malformed Softimage PIC decal texture, when opened in the Autodesk Fusion desktop application, can trigger a Heap-Based Overflow vulnerability. A malicious actor may leverage this vulnerability to execute arbitrary code in the context of the current process.</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-140421" data-description="wasmtime 46.0.0 before 48.0.9, 49.0.0 before 49.0.6, and 50.0.0 before 50.0.2 does not verify the end type when cancelling a pending stream or future copy, as it records only that an end is busy. a malicious webassembly component can call stream.cancel-write, stream.cancel-read, future.cancel-write or future.cancel-read on the wrong end while a copy is pending, panicking the host via an out-of-bounds type lookup when the host has passed the stream or future between component instances in one store.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-140421" target="_blank">CVE-2026-140421</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-01 09:18:09 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">LOW</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 3.1</p>
+                    <p>Wasmtime 46.0.0 before 48.0.9, 49.0.0 before 49.0.6, and 50.0.0 before 50.0.2 does not verify the end type when cancelling a pending stream or future copy, as it records only that an end is busy. A malicious WebAssembly component can call stream.cancel-write, stream.cancel-read, future.cancel-write or future.cancel-read on the wrong end while a copy is pending, panicking the host via an out-of-bounds type lookup when the host has passed the stream or future between component instances in one store.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-140588" data-description="a flaw has been found in kinkando dormitory-management-system fec1a4d56880483124294772e42369cb319ae99b/4a1e43cc62ec46d92e1380ce2d3baed1a4a24955. this affects an unknown function of the file /dormitory-management-system/database/. executing a manipulation can lead to files or directories accessible. the attack may be performed from remote. the exploit has been published and may be used. this product utilizes a rolling release system for continuous delivery, and as such, version information for affected or updated releases is not disclosed. the project was informed of the problem early through an issue report but has not responded yet.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-140588" target="_blank">CVE-2026-140588</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-01 08:18:22 CDT</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-140420" data-description="wasmtime-wasi in wasmtime before 36.0.21, 37.0.0 before 48.0.9, 49.0.0 before 49.0.6, and 50.0.0 before 50.0.2 allows unbounded host memory growth because asyncwritestream queues zero-length writes without charging them against its write budget. a malicious guest can repeatedly call wasi:io/streams output-stream.write with empty lists, exhausting host memory and causing denial of service.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-140420" target="_blank">CVE-2026-140420</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-01 09:18:08 CDT</p>
                     <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 4.3</p>
-                    <p>A flaw has been found in Kinkando Dormitory-Management-System fec1a4d56880483124294772e42369cb319ae99b/4a1e43cc62ec46d92e1380ce2d3baed1a4a24955. This affects an unknown function of the file /dormitory-management-system/database/. Executing a manipulation can lead to files or directories accessible. The attack may be performed from remote. The exploit has been published and may be used. This product utilizes a rolling release system for continuous delivery, and as such, version information for affected or updated releases is not disclosed. The project was informed of the problem early through an issue report but has not responded yet.</p>
+                    <p><span class="feed-label">CVSS Score:</span> 5.8</p>
+                    <p>wasmtime-wasi in Wasmtime before 36.0.21, 37.0.0 before 48.0.9, 49.0.0 before 49.0.6, and 50.0.0 before 50.0.2 allows unbounded host memory growth because AsyncWriteStream queues zero-length writes without charging them against its write budget. A malicious guest can repeatedly call wasi:io/streams output-stream.write with empty lists, exhausting host memory and causing denial of service.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-140587" data-description="a vulnerability was detected in sourcecodester drug recommendation system 1.0. the impacted element is an unknown function of the file admin/add_user.php of the component user management. performing a manipulation of the argument txtpassword results in sql injection. the attack is possible to be carried out remotely. the exploit is now public and may be used.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-140587" target="_blank">CVE-2026-140587</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-01 08:18:22 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 7.3</p>
-                    <p>A vulnerability was detected in SourceCodester Drug Recommendation System 1.0. The impacted element is an unknown function of the file Admin/add_user.php of the component User Management. Performing a manipulation of the argument txtpassword results in sql injection. The attack is possible to be carried out remotely. The exploit is now public and may be used.</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-140419" data-description="wasmtime 47.0.0 before 48.0.9, 49.0.0 before 49.0.6, and 50.0.0 before 50.0.2 does not set needs_gc_heap for collector-agnostic gc operations such as ref.test, so compiled code can reuse a stale null gc heap base pointer. a wasm guest that tests or downcasts gc references returned by an imported host function can trigger loads in low host memory, aborting the host process.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-140419" target="_blank">CVE-2026-140419</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-01 09:18:08 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 4.7</p>
+                    <p>Wasmtime 47.0.0 before 48.0.9, 49.0.0 before 49.0.6, and 50.0.0 before 50.0.2 does not set needs_gc_heap for collector-agnostic GC operations such as ref.test, so compiled code can reuse a stale null GC heap base pointer. A Wasm guest that tests or downcasts GC references returned by an imported host function can trigger loads in low host memory, aborting the host process.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-140586" data-description="a security vulnerability has been detected in anurag-cod4fun voting-system up to 108a732dc07f5c8366419a0612fc7d6476ea5ca2. the affected element is an unknown function of the file /voting-system/login/. such manipulation leads to file and directory information exposure. the attack can be executed remotely. the exploit has been disclosed publicly and may be used. this product implements a rolling release for ongoing delivery, which means version information for affected or updated releases is unavailable. the project was informed of the problem early through an issue report but has not responded yet.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-140586" target="_blank">CVE-2026-140586</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-01 08:18:21 CDT</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-140418" data-description="wasmtime 47.0.0 before 48.0.9, 49.0.0 before 49.0.6, and 50.0.0 before 50.0.2 lets a non-movable gc heap or linear memory whose reservation is not a multiple of the host page size grow past the bound assumed by compiled code, and misclassifies the resulting bounds-check fault, aborting the process. a malicious webassembly guest can abort the host process by allocating gc objects until the gc heap fills.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-140418" target="_blank">CVE-2026-140418</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-01 09:18:08 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">LOW</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 2.2</p>
+                    <p>Wasmtime 47.0.0 before 48.0.9, 49.0.0 before 49.0.6, and 50.0.0 before 50.0.2 lets a non-movable GC heap or linear memory whose reservation is not a multiple of the host page size grow past the bound assumed by compiled code, and misclassifies the resulting bounds-check fault, aborting the process. A malicious WebAssembly guest can abort the host process by allocating GC objects until the GC heap fills.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-140417" data-description="wasmtime before 36.0.21, 37.0.0 before 48.0.9, 49.0.0 before 49.0.6, and 50.0.0 before 50.0.2 panics in caller::get_module_export when a host function is invoked by the embedder rather than from webassembly, because caller then refers to a placeholder instance with no module. a malicious core webassembly module can import a host function that uses this api and re-export it to the embedder, crashing the host when the embedder calls it.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-140417" target="_blank">CVE-2026-140417</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-01 09:18:08 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">LOW</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 2.2</p>
+                    <p>Wasmtime before 36.0.21, 37.0.0 before 48.0.9, 49.0.0 before 49.0.6, and 50.0.0 before 50.0.2 panics in Caller::get_module_export when a host function is invoked by the embedder rather than from WebAssembly, because Caller then refers to a placeholder instance with no module. A malicious core WebAssembly module can import a host function that uses this API and re-export it to the embedder, crashing the host when the embedder calls it.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-140416" data-description="wasmtime 47.0.0 before 48.0.9, 49.0.0 before 49.0.6, and 50.0.0 before 50.0.2, when built without the gc cargo feature, calls a panicking stub builtin from compiled code when checking a function subtype at runtime, and the panic cannot unwind. a malicious guest module can declare a non-final function type and perform call_indirect, ref.test, ref.cast, or br_on_cast against it to abort the host process.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-140416" target="_blank">CVE-2026-140416</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-01 09:18:08 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">LOW</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 2.2</p>
+                    <p>Wasmtime 47.0.0 before 48.0.9, 49.0.0 before 49.0.6, and 50.0.0 before 50.0.2, when built without the gc Cargo feature, calls a panicking stub builtin from compiled code when checking a function subtype at runtime, and the panic cannot unwind. A malicious guest module can declare a non-final function type and perform call_indirect, ref.test, ref.cast, or br_on_cast against it to abort the host process.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-140415" data-description="wasmtime-wasi-http in wasmtime before 36.0.21, 37.0.0 before 48.0.9, 49.0.0 before 49.0.6, and 50.0.0 before 50.0.2 does not reject zero-length writes to outgoing http/2 bodies sent via hyper, and these empty data frames bypass flow-control and send-buffer limits. a malicious wasi-http guest paired with a slow or stalled peer can issue many empty writes to exhaust host memory.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-140415" target="_blank">CVE-2026-140415</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-01 09:18:08 CDT</p>
                     <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
                     <p><span class="feed-label">CVSS Score:</span> 5.3</p>
-                    <p>A security vulnerability has been detected in Anurag-cod4fun Voting-System up to 108a732dc07f5c8366419a0612fc7d6476ea5ca2. The affected element is an unknown function of the file /voting-system/login/. Such manipulation leads to file and directory information exposure. The attack can be executed remotely. The exploit has been disclosed publicly and may be used. This product implements a rolling release for ongoing delivery, which means version information for affected or updated releases is unavailable. The project was informed of the problem early through an issue report but has not responded yet.</p>
+                    <p>wasmtime-wasi-http in Wasmtime before 36.0.21, 37.0.0 before 48.0.9, 49.0.0 before 49.0.6, and 50.0.0 before 50.0.2 does not reject zero-length writes to outgoing HTTP/2 bodies sent via hyper, and these empty DATA frames bypass flow-control and send-buffer limits. A malicious wasi-http guest paired with a slow or stalled peer can issue many empty writes to exhaust host memory.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-136998" data-description="docker sandboxes versions since 0.43.0, before 0.55.0 recorded approved credential destinations but did not enforce them during proxy substitution for third-party kits. an attacker-controlled kit could reuse an existing service binding while changing its injection destination, causing the host proxy to disclose a stored provider credential to an attacker-controlled host. exploitation requires an operator to have previously approved the service and subsequently launch the modified kit. the issue is fixed in docker sandboxes 0.55.0.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-136998" target="_blank">CVE-2026-136998</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-01 08:18:11 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
-                    <p>Docker Sandboxes versions since 0.43.0, before 0.55.0 recorded approved credential destinations but did not enforce them during proxy substitution for third-party kits. An attacker-controlled kit could reuse an existing service binding while changing its injection destination, causing the host proxy to disclose a stored provider credential to an attacker-controlled host. Exploitation requires an operator to have previously approved the service and subsequently launch the modified kit. The issue is fixed in Docker Sandboxes 0.55.0.</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-140414" data-description="wasmtime 39.0.0 before 48.0.9, 49.0.0 before 49.0.6, and 50.0.0 before 50.0.2, when built without the threads cargo feature, allows the webassembly threads proposal to be enabled through config::wasm_features, leaving atomic wait/notify runtime functions as panicking stubs that cannot unwind from compiled code. a guest module can execute memory.atomic.notify, memory.atomic.wait32, or memory.atomic.wait64 to abort the host process.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-140414" target="_blank">CVE-2026-140414</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-01 09:18:07 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">LOW</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 2.2</p>
+                    <p>Wasmtime 39.0.0 before 48.0.9, 49.0.0 before 49.0.6, and 50.0.0 before 50.0.2, when built without the threads cargo feature, allows the WebAssembly threads proposal to be enabled through Config::wasm_features, leaving atomic wait/notify runtime functions as panicking stubs that cannot unwind from compiled code. A guest module can execute memory.atomic.notify, memory.atomic.wait32, or memory.atomic.wait64 to abort the host process.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-115719" data-description="missing authorization vulnerability in havelsan a.ş. liman mys allows accessing functionality not properly constrained by acls.
-
-this issue affects liman mys: before 2.3.5 - 1132.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-115719" target="_blank">CVE-2026-115719</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-01 08:18:06 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 5.4</p>
-                    <p>Missing Authorization vulnerability in HAVELSAN A.Ş. Liman MYS allows Accessing Functionality Not Properly Constrained by ACLs.
-
-This issue affects Liman MYS: before 2.3.5 - 1132.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-103652" data-description="improper neutralization of special elements used in an ldap query ('ldap injection') vulnerability in havelsan a.ş. liman mys allows ldap injection.
-
-this issue affects liman mys: before 2.3.5 - 1132.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-103652" target="_blank">CVE-2026-103652</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-01 08:18:06 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 6.5</p>
-                    <p>Improper neutralization of special elements used in an LDAP query ('LDAP injection') vulnerability in HAVELSAN A.Ş. Liman MYS allows LDAP Injection.
-
-This issue affects Liman MYS: before 2.3.5 - 1132.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-100961" data-description="nvidia nvtabular contains a vulnerability where a remote attacker could cause deserialization of untrusted data. a successful exploit of this vulnerability might lead to code execution, escalation of privileges and denial of service.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-100961" target="_blank">CVE-2026-100961</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-01 08:18:04 CDT</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-140413" data-description="zitadel from 4.0.0 before 4.20.3 contains an authentication bypass vulnerability that allows attackers with a known user password to sign in despite organization policies disabling local authentication. attackers can submit password checks through login v2 or the session api createsession and setsession methods to bypass external identity provider mfa, conditional access, and offboarding controls.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-140413" target="_blank">CVE-2026-140413</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-01 09:18:07 CDT</p>
                     <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 7.8</p>
-                    <p>NVIDIA NVTabular contains a vulnerability where a remote attacker could cause deserialization of untrusted data. A successful exploit of this vulnerability might lead to code execution, escalation of privileges and denial of service.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-65429" data-description="user authentication could be bypassed on the json-rpc interface when spiffe-ids are configured in an sr linux system. an attacker could connect to the system via the json-rpc interface without authentication and assume the role of a valid user, including a high privilege admin user.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-65429" target="_blank">CVE-2026-65429</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-01 07:17:17 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
-                    <p>User authentication could be bypassed on the JSON-RPC interface when SPIFFE-IDs are configured in an SR Linux system. An attacker could connect to the system via the JSON-RPC interface without authentication and assume the role of a valid user, including a high privilege admin user.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-65428" data-description="a vulnerability was discovered in the support daemon service in sr linux.  an authenticated user could modify system files which could potentially give elevated access to information, allow modification of configuration, or affect system stability and availability.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-65428" target="_blank">CVE-2026-65428</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-01 07:17:17 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
-                    <p>A vulnerability was discovered in the support daemon service in SR Linux.  An authenticated user could modify system files which could potentially give elevated access to information, allow modification of configuration, or affect system stability and availability.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-65427" data-description="improper file permissions vulnerability was discovered in some system files and directories in sr linux.  an authenticated user who can reach cli or other management paths could potentially alter system files or invoke commands to gain elevated privileges.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-65427" target="_blank">CVE-2026-65427</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-01 07:17:16 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
-                    <p>Improper file permissions vulnerability was discovered in some system files and directories in SR Linux.  An authenticated user who can reach CLI or other management paths could potentially alter system files or invoke commands to gain elevated privileges.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-140585" data-description="a weakness has been identified in anurag-cod4fun voting-system up to 40d49f5728c5936dd5bef9c91ba76a0c67b395f6. impacted is an unknown function of the file dashboard/candidates.php of the component dashboard. this manipulation of the argument img causes unrestricted upload. remote exploitation of the attack is possible. the exploit has been made available to the public and could be used for attacks. this product follows a rolling release approach for continuous delivery, so version details for affected or updated releases are not provided. patch name: 512281238ddbd93b72a8e6b8282ea50fb20123bc. it is recommended to apply a patch to fix this issue. the vendor was contacted early, responded in a very professional manner and quickly released a fixed version of the affected product.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-140585" target="_blank">CVE-2026-140585</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-01 07:17:15 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 7.3</p>
-                    <p>A weakness has been identified in Anurag-cod4fun Voting-System up to 40d49f5728c5936dd5bef9c91ba76a0c67b395f6. Impacted is an unknown function of the file Dashboard/candidates.php of the component Dashboard. This manipulation of the argument img causes unrestricted upload. Remote exploitation of the attack is possible. The exploit has been made available to the public and could be used for attacks. This product follows a rolling release approach for continuous delivery, so version details for affected or updated releases are not provided. Patch name: 512281238ddbd93b72a8e6b8282ea50fb20123bc. It is recommended to apply a patch to fix this issue. The vendor was contacted early, responded in a very professional manner and quickly released a fixed version of the affected product.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-136345" data-description="joomla extension - joomdonation.com - unauthenticated thumbnail deletion in document delete task in edocman < 4.3 - the frontend document delete task removed thumbnail files and search index entries before checking the token and permissions, allowing unauthenticated users to delete them.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-136345" target="_blank">CVE-2026-136345</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-01 07:17:12 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
-                    <p>Joomla Extension - joomdonation.com - Unauthenticated thumbnail deletion in document delete task in EDocman < 4.3 - The frontend document delete task removed thumbnail files and search index entries before checking the token and permissions, allowing unauthenticated users to delete them.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-136344" data-description="joomla extension - joomdonation.com - login csrf in frontend login task in edocman < 4.3 - the frontend login task did not validate a csrf token, allowing attackers to log victims into an attacker-controlled account.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-136344" target="_blank">CVE-2026-136344</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-01 07:17:12 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
-                    <p>Joomla Extension - joomdonation.com - Login CSRF in frontend login task in EDocman < 4.3 - The frontend login task did not validate a CSRF token, allowing attackers to log victims into an attacker-controlled account.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-136343" data-description="joomla extension - joomdonation.com - missing brute force protection for download passwords in edocman < 4.3 - the download password check did not limit the number of attempts, allowing unauthenticated users to brute force document download passwords.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-136343" target="_blank">CVE-2026-136343</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-01 07:17:12 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
-                    <p>Joomla Extension - joomdonation.com - Missing brute force protection for download passwords in EDocman < 4.3 - The download password check did not limit the number of attempts, allowing unauthenticated users to brute force document download passwords.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-136340" data-description="joomla extension - joomdonation.com - exposure of unpublished documents in media player view in edocman < 4.3 - the media player view copied documents into a public folder with a predictable name without checking the publishing state, access level or download password, allowing unauthenticated users to obtain restricted documents.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-136340" target="_blank">CVE-2026-136340</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-01 07:17:12 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
-                    <p>Joomla Extension - joomdonation.com - Exposure of unpublished documents in media player view in EDocman < 4.3 - The media player view copied documents into a public folder with a predictable name without checking the publishing state, access level or download password, allowing unauthenticated users to obtain restricted documents.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-136339" data-description="joomla extension - joomdonation.com - download password and licence checks bypassed in alternative download tasks in edocman < 4.3 - download password, licence acceptance and downloader information checks were only enforced in the regular download task, allowing unauthenticated users to download protected documents and their older versions through the mass download, view document and file history tasks, and registered users through the bulk download task.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-136339" target="_blank">CVE-2026-136339</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-01 07:17:12 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
-                    <p>Joomla Extension - joomdonation.com - Download password and licence checks bypassed in alternative download tasks in EDocman < 4.3 - Download password, licence acceptance and downloader information checks were only enforced in the regular download task, allowing unauthenticated users to download protected documents and their older versions through the mass download, view document and file history tasks, and registered users through the bulk download task.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-136338" data-description="joomla extension - joomdonation.com - missing authorization in document upload in edocman < 4.3 - the document upload store task was only protected by a csrf token and lacked authentication and permission checks, allowing unauthenticated users to create published documents.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-136338" target="_blank">CVE-2026-136338</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-01 07:17:11 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
-                    <p>Joomla Extension - joomdonation.com - Missing authorization in document upload in EDocman < 4.3 - The document upload store task was only protected by a CSRF token and lacked authentication and permission checks, allowing unauthenticated users to create published documents.</p>
+                    <p><span class="feed-label">CVSS Score:</span> 7.1</p>
+                    <p>ZITADEL from 4.0.0 before 4.20.3 contains an authentication bypass vulnerability that allows attackers with a known user password to sign in despite organization policies disabling local authentication. Attackers can submit password checks through Login V2 or the Session API CreateSession and SetSession methods to bypass external identity provider MFA, conditional access, and offboarding controls.</p>
                 </div>
         
             </div>
