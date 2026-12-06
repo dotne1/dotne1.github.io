@@ -34,6 +34,90 @@
             <div class="feed-preview" id="cveFeed">
                 <div class="feed-header">Latest Vulnerabilities</div>
     
+                <div class="cve-entry" data-cve-id="CVE-2026-93466" data-description="the bbram system call verifiers z_vrfy_bbram_read() and z_vrfy_bbram_write() in drivers/bbram/bbram_handlers.c validated the device object and the user buffer but never validated the caller-supplied offset and size. range checking was left to the individual bbram drivers (bbram_emul, bbram_it8xxx2, bbram_npcx, bbram_rts5912, bbram_stm32, bbram_xec), which all use the check offset + size > capacity. that sum wraps for large offset values: with offset = size_max - k + 1 and size = k + j (j no larger than the capacity), the sum wraps to j, the check passes, and the driver accesses base + offset, which wraps to k bytes below the bbram region.
+
+a user-mode thread that has been granted access to a bbram device object chooses both values, so k is bounded only by the size of the user buffer it supplies. through bbram_read() the kernel copies that much memory from below the bbram window into the user buffer; through bbram_write() it copies attacker-controlled bytes over it. on the emulated driver that memory is kernel ram: the reporter's proof of concept on qemu_x86 reads and overwrites a byte of an adjacent kernel mmio pointer, and the kernel faults on its next use. on hardware it is the peripheral register space below the bbram window (on bbram_stm32, reached through a backup-register index that wraps below the register base). a user thread can therefore disclose and corrupt supervisor-only memory, and an access to an unmapped or side-effecting address in supervisor mode can raise a fatal fault.
+
+the bbram syscalls are only present in the image when config_userspace is enabled and bbram.h is emitted as a syscall header: in released versions this requires config_emit_all_syscalls=y or an application-level zephyr_syscall_header() registration (without it a userspace build with bbram does not compile). in development builds after the header was registered by default, it applies to any config_userspace build with a bbram driver.
+
+the fix adds an overflow-safe range check against the device capacity (offset > capacity - size) in both syscall handlers before the driver is invoked: 8438d3b9c1a9 for the read path and c3ea409fc4a0 for the write path.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-93466" target="_blank">CVE-2026-93466</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-06 10:17:55 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 7.8</p>
+                    <p>The BBRAM system call verifiers z_vrfy_bbram_read() and z_vrfy_bbram_write() in drivers/bbram/bbram_handlers.c validated the device object and the user buffer but never validated the caller-supplied offset and size. Range checking was left to the individual BBRAM drivers (bbram_emul, bbram_it8xxx2, bbram_npcx, bbram_rts5912, bbram_stm32, bbram_xec), which all use the check offset + size > capacity. That sum wraps for large offset values: with offset = SIZE_MAX - k + 1 and size = k + j (j no larger than the capacity), the sum wraps to j, the check passes, and the driver accesses base + offset, which wraps to k bytes below the BBRAM region.
+
+A user-mode thread that has been granted access to a BBRAM device object chooses both values, so k is bounded only by the size of the user buffer it supplies. Through bbram_read() the kernel copies that much memory from below the BBRAM window into the user buffer; through bbram_write() it copies attacker-controlled bytes over it. On the emulated driver that memory is kernel RAM: the reporter's proof of concept on qemu_x86 reads and overwrites a byte of an adjacent kernel MMIO pointer, and the kernel faults on its next use. On hardware it is the peripheral register space below the BBRAM window (on bbram_stm32, reached through a backup-register index that wraps below the register base). A user thread can therefore disclose and corrupt supervisor-only memory, and an access to an unmapped or side-effecting address in supervisor mode can raise a fatal fault.
+
+The bbram syscalls are only present in the image when CONFIG_USERSPACE is enabled and bbram.h is emitted as a syscall header: in released versions this requires CONFIG_EMIT_ALL_SYSCALLS=y or an application-level zephyr_syscall_header() registration (without it a userspace build with BBRAM does not compile). In development builds after the header was registered by default, it applies to any CONFIG_USERSPACE build with a BBRAM driver.
+
+The fix adds an overflow-safe range check against the device capacity (offset > capacity - size) in both syscall handlers before the driver is invoked: 8438d3b9c1a9 for the read path and c3ea409fc4a0 for the write path.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-107470" data-description="the winc1500 wi-fi offload driver (drivers/wifi/winc1500/wifi_winc1500.c) keeps per-socket state in w1500_data.socket_data[], sized by config_wifi_winc1500_offload_max_sockets (default 2). the socket event callback winc1500_socket_cb() and the accept handler handle_socket_msg_accept() indexed this array with socket ids reported by the winc1500 firmware without any bounds check. in the accept handler, a negative (error) socket id also fell through into the indexing path because the error branch did not return.
+
+the firmware assigns the socket id of each inbound tcp connection from its own pool of 7 tcp sockets, independent of the 2-entry zephyr table. when an application runs a tcp server over the winc1500 offloaded interface, a remote network peer that opens connections can cause the firmware to report an accepted socket id of 2 or higher. handle_socket_msg_accept() then memcpy()s a full struct socket_data past the end of socket_data[], and later receive callbacks and winc1500_recv()/winc1500_put() read and write further out-of-bounds state for that id.
+
+the out-of-bounds writes corrupt adjacent driver state, including w1500_data.iface and the scan_cb function pointer, as well as following static data, and the driver later calls through function pointers loaded from the corrupted memory. the written contents are mostly copies of the listening socket's state rather than attacker-chosen bytes, so the practical impact is memory corruption leading to a crash (remote denial of service), with integrity impact possible. a malicious or compromised winc1500 module could also trigger the same out-of-bounds accesses with arbitrary socket ids.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-107470" target="_blank">CVE-2026-107470</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-06 10:17:53 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 6.5</p>
+                    <p>The WINC1500 Wi-Fi offload driver (drivers/wifi/winc1500/wifi_winc1500.c) keeps per-socket state in w1500_data.socket_data[], sized by CONFIG_WIFI_WINC1500_OFFLOAD_MAX_SOCKETS (default 2). The socket event callback winc1500_socket_cb() and the accept handler handle_socket_msg_accept() indexed this array with socket IDs reported by the WINC1500 firmware without any bounds check. In the accept handler, a negative (error) socket ID also fell through into the indexing path because the error branch did not return.
+
+The firmware assigns the socket ID of each inbound TCP connection from its own pool of 7 TCP sockets, independent of the 2-entry Zephyr table. When an application runs a TCP server over the WINC1500 offloaded interface, a remote network peer that opens connections can cause the firmware to report an accepted socket ID of 2 or higher. handle_socket_msg_accept() then memcpy()s a full struct socket_data past the end of socket_data[], and later receive callbacks and winc1500_recv()/winc1500_put() read and write further out-of-bounds state for that ID.
+
+The out-of-bounds writes corrupt adjacent driver state, including w1500_data.iface and the scan_cb function pointer, as well as following static data, and the driver later calls through function pointers loaded from the corrupted memory. The written contents are mostly copies of the listening socket's state rather than attacker-chosen bytes, so the practical impact is memory corruption leading to a crash (remote denial of service), with integrity impact possible. A malicious or compromised WINC1500 module could also trigger the same out-of-bounds accesses with arbitrary socket IDs.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-107469" data-description="the lwm2m client in subsys/net/lib/lwm2m enforces authorization in handle_request() only against the path in the coap request uri: the per-server access control list (config_lwm2m_access_control_enable) and the lwm2m rule that a non-bootstrap server must not operate on the security object (object 0). the json, senml json and senml cbor write handlers (do_write_op_json(), do_write_op_senml_json() and do_write_op_item()), however, take each record's target path from the payload (bn/n fields), overwrite msg->path with it, and create or write that path without re-checking access.
+
+a registered device-management server can therefore send a write (for example put to an object it may access, or a composite ipatch whose request path is empty) carrying records that address /0/... or any object denied to it by the access control list. the only remaining gate, lwm2m_engine_validate_write_access(), checks static resource permissions, and security object resources such as server uri, security mode, keys and the bootstrap-server flag are writable, so the write succeeds.
+
+this lets a device-management server overwrite the bootstrap and server credentials and uris held in the security object, persistently redirecting the device to an attacker-chosen server or breaking its connectivity, and lets one server bypass access control lists protecting objects belonging to another server in multi-server deployments. no memory corruption is involved.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-107469" target="_blank">CVE-2026-107469</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-06 10:17:53 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 7.2</p>
+                    <p>The LwM2M client in subsys/net/lib/lwm2m enforces authorization in handle_request() only against the path in the CoAP request URI: the per-server access control list (CONFIG_LWM2M_ACCESS_CONTROL_ENABLE) and the LwM2M rule that a non-bootstrap server must not operate on the Security object (Object 0). The JSON, SenML JSON and SenML CBOR write handlers (do_write_op_json(), do_write_op_senml_json() and do_write_op_item()), however, take each record's target path from the payload (bn/n fields), overwrite msg->path with it, and create or write that path without re-checking access.
+
+A registered device-management server can therefore send a write (for example PUT to an object it may access, or a composite iPATCH whose request path is empty) carrying records that address /0/... or any object denied to it by the access control list. The only remaining gate, lwm2m_engine_validate_write_access(), checks static resource permissions, and Security object resources such as Server URI, Security Mode, keys and the Bootstrap-Server flag are writable, so the write succeeds.
+
+This lets a device-management server overwrite the bootstrap and server credentials and URIs held in the Security object, persistently redirecting the device to an attacker-chosen server or breaking its connectivity, and lets one server bypass access control lists protecting objects belonging to another server in multi-server deployments. No memory corruption is involved.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-107468" data-description="the rfc 6528 initial sequence number (isn) generator in the zephyr tcp stack (subsys/net/ip/tcp.c, tcpv4_init_isn() / tcpv6_init_isn()) asked psa_hash_compute() for a sha-256 digest into a 16-byte buffer and ignored the return status. sha-256 needs 32 bytes, so the call always failed with psa_error_buffer_too_small. with the built-in mbed tls / tf-psa-crypto driver, the output buffer is filled with '!' on failure, so the keyed hash term was the constant 0x21212121. with other psa drivers the term was uninitialized stack contents. in both cases the isn no longer depends on the secret key or on the connection four-tuple.
+
+as a result, the isn of every tcp connection (active and passive opens) was a constant plus a coarse uptime-derived counter (k_ticks_to_ns_floor32(k_uptime_ticks()) >> 6). this affects any build with config_net_tcp and config_net_tcp_isn_rfc6528. that option is enabled by default whenever psa_want_alg_sha_256 is selected, for example by the tls ciphersuites, tls_credentials, mcumgr, updatehub, or the ipv6 privacy options. an off-path network attacker can learn the current counter phase by observing a single syn-ack from the device, then predict the sequence numbers of other connections.
+
+with predictable isns, an off-path attacker can blind-spoof tcp connections from trusted source addresses, inject data into unencrypted tcp sessions, or reset established connections with in-window rst segments. this is the attack class rfc 6528 is meant to prevent. sessions protected end to end (for example by tls) are exposed only to connection resets. the fix sizes the buffer with psa_hash_length(), checks the psa status, and falls back to sys_rand32_get() when the hash cannot be computed.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-107468" target="_blank">CVE-2026-107468</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-06 10:17:53 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 4.8</p>
+                    <p>The RFC 6528 initial sequence number (ISN) generator in the Zephyr TCP stack (subsys/net/ip/tcp.c, tcpv4_init_isn() / tcpv6_init_isn()) asked psa_hash_compute() for a SHA-256 digest into a 16-byte buffer and ignored the return status. SHA-256 needs 32 bytes, so the call always failed with PSA_ERROR_BUFFER_TOO_SMALL. With the built-in Mbed TLS / TF-PSA-Crypto driver, the output buffer is filled with '!' on failure, so the keyed hash term was the constant 0x21212121. With other PSA drivers the term was uninitialized stack contents. In both cases the ISN no longer depends on the secret key or on the connection four-tuple.
+
+As a result, the ISN of every TCP connection (active and passive opens) was a constant plus a coarse uptime-derived counter (k_ticks_to_ns_floor32(k_uptime_ticks()) >> 6). This affects any build with CONFIG_NET_TCP and CONFIG_NET_TCP_ISN_RFC6528. That option is enabled by default whenever PSA_WANT_ALG_SHA_256 is selected, for example by the TLS ciphersuites, tls_credentials, mcumgr, updatehub, or the IPv6 privacy options. An off-path network attacker can learn the current counter phase by observing a single SYN-ACK from the device, then predict the sequence numbers of other connections.
+
+With predictable ISNs, an off-path attacker can blind-spoof TCP connections from trusted source addresses, inject data into unencrypted TCP sessions, or reset established connections with in-window RST segments. This is the attack class RFC 6528 is meant to prevent. Sessions protected end to end (for example by TLS) are exposed only to connection resets. The fix sizes the buffer with PSA_HASH_LENGTH(), checks the PSA status, and falls back to sys_rand32_get() when the hash cannot be computed.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-107467" data-description="the bluetooth mesh firmware distribution server handles receivers get in handle_receivers_get() (subsys/bluetooth/mesh/dfd_srv.c). this handler limits the number of returned entries with min(cnt, srv->target_cnt - first), where first is the first index taken from the message. when first is greater than srv->target_cnt, the subtraction is negative after integer promotion. the min() macro then returns that negative value, and storing it in the uint16_t cnt wraps it to a large count. the loop then reads srv->targets[first + i] with no bound other than the response buffer's tailroom.
+
+any mesh node holding an application key bound to the firmware distribution server model can trigger this. within radio or relay range, it sends a 4-byte receivers get message whose first index is beyond the current receiver count. for example, any non-zero index when no receivers are configured, which is the default state. because first index can be as large as 65535, the reads can land up to roughly 1.3 mb past the targets array (with the default config_bt_mesh_dfd_srv_targets_max of 8).
+
+the server copies bit fields from the out-of-bounds memory into the receivers list response and sends it to the requester. this leaks fragments of adjacent device ram. a large index can also make the read hit unmapped or protected memory and fault, crashing the distributor node. the fix sends an empty list when first index is out of range, as the mesh dfu specification requires.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-107467" target="_blank">CVE-2026-107467</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-06 10:17:53 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 6.3</p>
+                    <p>The Bluetooth Mesh Firmware Distribution Server handles Receivers Get in handle_receivers_get() (subsys/bluetooth/mesh/dfd_srv.c). This handler limits the number of returned entries with MIN(cnt, srv->target_cnt - first), where first is the First Index taken from the message. When first is greater than srv->target_cnt, the subtraction is negative after integer promotion. The MIN() macro then returns that negative value, and storing it in the uint16_t cnt wraps it to a large count. The loop then reads srv->targets[first + i] with no bound other than the response buffer's tailroom.
+
+Any mesh node holding an application key bound to the Firmware Distribution Server model can trigger this. Within radio or relay range, it sends a 4-byte Receivers Get message whose First Index is beyond the current receiver count. For example, any non-zero index when no receivers are configured, which is the default state. Because First Index can be as large as 65535, the reads can land up to roughly 1.3 MB past the targets array (with the default CONFIG_BT_MESH_DFD_SRV_TARGETS_MAX of 8).
+
+The server copies bit fields from the out-of-bounds memory into the Receivers List response and sends it to the requester. This leaks fragments of adjacent device RAM. A large index can also make the read hit unmapped or protected memory and fault, crashing the distributor node. The fix sends an empty list when First Index is out of range, as the Mesh DFU specification requires.</p>
+                </div>
+        
                 <div class="cve-entry" data-cve-id="CVE-2026-145804" data-description="itthinx affiliates wordpress plugin before 7.2.0 contains a cross-site request forgery vulnerability in affiliates_totals::view() that processes action=close_referrals get requests without nonce verification. attackers can induce a logged-in administrator to load a crafted url with step=2 to bulk close affiliate referrals, disrupting referral and payout records.">
                     <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145804" target="_blank">CVE-2026-145804</a></h2>
                     <p><span class="feed-label">Published:</span> 2026-12-06 09:16:46 CDT</p>
@@ -152,46 +236,6 @@
                     <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
                     <p><span class="feed-label">CVSS Score:</span> 7.1</p>
                     <p>Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting') vulnerability in Fifu Featured Image from URL (FIFU) Premium fifu-premium allows Reflected XSS.This issue affects Featured Image from URL (FIFU) Premium: from n/a through 7.1.9.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-144031" data-description="improper neutralization of input during web page generation ('cross-site scripting') vulnerability in posimyth innovations nexter extension nexter-extension allows reflected xss.this issue affects nexter extension: from n/a before 4.9.4.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-144031" target="_blank">CVE-2026-144031</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-06 07:17:17 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 7.1</p>
-                    <p>Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting') vulnerability in POSIMYTH Innovations Nexter Extension nexter-extension allows Reflected XSS.This issue affects Nexter Extension: from n/a before 4.9.4.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-144030" data-description="improper neutralization of input during web page generation ('cross-site scripting') vulnerability in posimyth innovations nexter extension nexter-extension allows reflected xss.this issue affects nexter extension: from n/a before 4.9.4.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-144030" target="_blank">CVE-2026-144030</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-06 07:17:17 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 7.1</p>
-                    <p>Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting') vulnerability in POSIMYTH Innovations Nexter Extension nexter-extension allows Reflected XSS.This issue affects Nexter Extension: from n/a before 4.9.4.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-144026" data-description="cross-site request forgery (csrf) vulnerability in wp travel engine wp travel engine wp-travel-engine allows cross site request forgery.this issue affects wp travel engine: from n/a before 6.9.2.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-144026" target="_blank">CVE-2026-144026</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-06 07:17:17 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 8.8</p>
-                    <p>Cross-Site Request Forgery (CSRF) vulnerability in WP Travel Engine WP Travel Engine wp-travel-engine allows Cross Site Request Forgery.This issue affects WP Travel Engine: from n/a before 6.9.2.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-144021" data-description="improper neutralization of input during web page generation ('cross-site scripting') vulnerability in wedevs appsero helper appsero-helper allows reflected xss.this issue affects appsero helper: from n/a before 1.3.7.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-144021" target="_blank">CVE-2026-144021</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-06 07:17:17 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 7.1</p>
-                    <p>Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting') vulnerability in weDevs Appsero Helper appsero-helper allows Reflected XSS.This issue affects Appsero Helper: from n/a before 1.3.7.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-144016" data-description="improper neutralization of input during web page generation ('cross-site scripting') vulnerability in pektsekye simple product options for woocommerce product-options-for-woocommerce allows stored xss.this issue affects simple product options for woocommerce: from n/a before 1.0.2.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-144016" target="_blank">CVE-2026-144016</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-06 07:17:17 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 7.1</p>
-                    <p>Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting') vulnerability in Pektsekye Simple Product Options for WooCommerce product-options-for-woocommerce allows Stored XSS.This issue affects Simple Product Options for WooCommerce: from n/a before 1.0.2.</p>
                 </div>
         
             </div>
