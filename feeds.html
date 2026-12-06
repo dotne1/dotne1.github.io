@@ -34,208 +34,164 @@
             <div class="feed-preview" id="cveFeed">
                 <div class="feed-header">Latest Vulnerabilities</div>
     
-                <div class="cve-entry" data-cve-id="CVE-2026-93466" data-description="the bbram system call verifiers z_vrfy_bbram_read() and z_vrfy_bbram_write() in drivers/bbram/bbram_handlers.c validated the device object and the user buffer but never validated the caller-supplied offset and size. range checking was left to the individual bbram drivers (bbram_emul, bbram_it8xxx2, bbram_npcx, bbram_rts5912, bbram_stm32, bbram_xec), which all use the check offset + size > capacity. that sum wraps for large offset values: with offset = size_max - k + 1 and size = k + j (j no larger than the capacity), the sum wraps to j, the check passes, and the driver accesses base + offset, which wraps to k bytes below the bbram region.
-
-a user-mode thread that has been granted access to a bbram device object chooses both values, so k is bounded only by the size of the user buffer it supplies. through bbram_read() the kernel copies that much memory from below the bbram window into the user buffer; through bbram_write() it copies attacker-controlled bytes over it. on the emulated driver that memory is kernel ram: the reporter's proof of concept on qemu_x86 reads and overwrites a byte of an adjacent kernel mmio pointer, and the kernel faults on its next use. on hardware it is the peripheral register space below the bbram window (on bbram_stm32, reached through a backup-register index that wraps below the register base). a user thread can therefore disclose and corrupt supervisor-only memory, and an access to an unmapped or side-effecting address in supervisor mode can raise a fatal fault.
-
-the bbram syscalls are only present in the image when config_userspace is enabled and bbram.h is emitted as a syscall header: in released versions this requires config_emit_all_syscalls=y or an application-level zephyr_syscall_header() registration (without it a userspace build with bbram does not compile). in development builds after the header was registered by default, it applies to any config_userspace build with a bbram driver.
-
-the fix adds an overflow-safe range check against the device capacity (offset > capacity - size) in both syscall handlers before the driver is invoked: 8438d3b9c1a9 for the read path and c3ea409fc4a0 for the write path.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-93466" target="_blank">CVE-2026-93466</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-06 10:17:55 CDT</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-145832" data-description="team fortress 2 before build 26876676 contains a heap buffer overflow vulnerability that allows malicious vscripts to write past entity fields via netprops.setpropstring. attackers can deliver vscripts through community maps or entity commands to overflow 512 bytes into smaller fields like m_szmaterialvarvalue, leaking heap data and executing code on clients and servers.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145832" target="_blank">CVE-2026-145832</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-06 13:17:01 CDT</p>
                     <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 7.8</p>
-                    <p>The BBRAM system call verifiers z_vrfy_bbram_read() and z_vrfy_bbram_write() in drivers/bbram/bbram_handlers.c validated the device object and the user buffer but never validated the caller-supplied offset and size. Range checking was left to the individual BBRAM drivers (bbram_emul, bbram_it8xxx2, bbram_npcx, bbram_rts5912, bbram_stm32, bbram_xec), which all use the check offset + size > capacity. That sum wraps for large offset values: with offset = SIZE_MAX - k + 1 and size = k + j (j no larger than the capacity), the sum wraps to j, the check passes, and the driver accesses base + offset, which wraps to k bytes below the BBRAM region.
-
-A user-mode thread that has been granted access to a BBRAM device object chooses both values, so k is bounded only by the size of the user buffer it supplies. Through bbram_read() the kernel copies that much memory from below the BBRAM window into the user buffer; through bbram_write() it copies attacker-controlled bytes over it. On the emulated driver that memory is kernel RAM: the reporter's proof of concept on qemu_x86 reads and overwrites a byte of an adjacent kernel MMIO pointer, and the kernel faults on its next use. On hardware it is the peripheral register space below the BBRAM window (on bbram_stm32, reached through a backup-register index that wraps below the register base). A user thread can therefore disclose and corrupt supervisor-only memory, and an access to an unmapped or side-effecting address in supervisor mode can raise a fatal fault.
-
-The bbram syscalls are only present in the image when CONFIG_USERSPACE is enabled and bbram.h is emitted as a syscall header: in released versions this requires CONFIG_EMIT_ALL_SYSCALLS=y or an application-level zephyr_syscall_header() registration (without it a userspace build with BBRAM does not compile). In development builds after the header was registered by default, it applies to any CONFIG_USERSPACE build with a BBRAM driver.
-
-The fix adds an overflow-safe range check against the device capacity (offset > capacity - size) in both syscall handlers before the driver is invoked: 8438d3b9c1a9 for the read path and c3ea409fc4a0 for the write path.</p>
+                    <p><span class="feed-label">CVSS Score:</span> 8.8</p>
+                    <p>Team Fortress 2 before build 26876676 contains a heap buffer overflow vulnerability that allows malicious VScripts to write past entity fields via NetProps.SetPropString. Attackers can deliver VScripts through community maps or entity commands to overflow 512 bytes into smaller fields like m_szMaterialVarValue, leaking heap data and executing code on clients and servers.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-107470" data-description="the winc1500 wi-fi offload driver (drivers/wifi/winc1500/wifi_winc1500.c) keeps per-socket state in w1500_data.socket_data[], sized by config_wifi_winc1500_offload_max_sockets (default 2). the socket event callback winc1500_socket_cb() and the accept handler handle_socket_msg_accept() indexed this array with socket ids reported by the winc1500 firmware without any bounds check. in the accept handler, a negative (error) socket id also fell through into the indexing path because the error branch did not return.
-
-the firmware assigns the socket id of each inbound tcp connection from its own pool of 7 tcp sockets, independent of the 2-entry zephyr table. when an application runs a tcp server over the winc1500 offloaded interface, a remote network peer that opens connections can cause the firmware to report an accepted socket id of 2 or higher. handle_socket_msg_accept() then memcpy()s a full struct socket_data past the end of socket_data[], and later receive callbacks and winc1500_recv()/winc1500_put() read and write further out-of-bounds state for that id.
-
-the out-of-bounds writes corrupt adjacent driver state, including w1500_data.iface and the scan_cb function pointer, as well as following static data, and the driver later calls through function pointers loaded from the corrupted memory. the written contents are mostly copies of the listening socket's state rather than attacker-chosen bytes, so the practical impact is memory corruption leading to a crash (remote denial of service), with integrity impact possible. a malicious or compromised winc1500 module could also trigger the same out-of-bounds accesses with arbitrary socket ids.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-107470" target="_blank">CVE-2026-107470</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-06 10:17:53 CDT</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-145831" data-description="tbed through 20240319 contains a path traversal vulnerability in setfiles.changefile_new that allows unauthenticated attackers to overwrite and delete files by supplying crafted multipart filenames. attackers can send a post /upload request with ../ sequences in the filename and a matching usersorigin header to delete any file writable by the application.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145831" target="_blank">CVE-2026-145831</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-06 13:17:01 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">CRITICAL</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 9.1</p>
+                    <p>Tbed through 20240319 contains a path traversal vulnerability in SetFiles.changeFile_new that allows unauthenticated attackers to overwrite and delete files by supplying crafted multipart filenames. Attackers can send a POST /upload request with ../ sequences in the filename and a matching usersOrigin header to delete any file writable by the application.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-145830" data-description="jupyter nbconvert 7.17.1 through 7.17.2 contains a path traversal vulnerability that allows attackers to read files by bypassing the ipythonrenderer._src_to_base64 containment check with symbolic links. attackers can supply a notebook directory containing a symlinked image so htmlexporter with embed_images base64-embeds files readable by the converting user into generated html.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145830" target="_blank">CVE-2026-145830</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-06 13:17:00 CDT</p>
                     <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
                     <p><span class="feed-label">CVSS Score:</span> 6.5</p>
-                    <p>The WINC1500 Wi-Fi offload driver (drivers/wifi/winc1500/wifi_winc1500.c) keeps per-socket state in w1500_data.socket_data[], sized by CONFIG_WIFI_WINC1500_OFFLOAD_MAX_SOCKETS (default 2). The socket event callback winc1500_socket_cb() and the accept handler handle_socket_msg_accept() indexed this array with socket IDs reported by the WINC1500 firmware without any bounds check. In the accept handler, a negative (error) socket ID also fell through into the indexing path because the error branch did not return.
-
-The firmware assigns the socket ID of each inbound TCP connection from its own pool of 7 TCP sockets, independent of the 2-entry Zephyr table. When an application runs a TCP server over the WINC1500 offloaded interface, a remote network peer that opens connections can cause the firmware to report an accepted socket ID of 2 or higher. handle_socket_msg_accept() then memcpy()s a full struct socket_data past the end of socket_data[], and later receive callbacks and winc1500_recv()/winc1500_put() read and write further out-of-bounds state for that ID.
-
-The out-of-bounds writes corrupt adjacent driver state, including w1500_data.iface and the scan_cb function pointer, as well as following static data, and the driver later calls through function pointers loaded from the corrupted memory. The written contents are mostly copies of the listening socket's state rather than attacker-chosen bytes, so the practical impact is memory corruption leading to a crash (remote denial of service), with integrity impact possible. A malicious or compromised WINC1500 module could also trigger the same out-of-bounds accesses with arbitrary socket IDs.</p>
+                    <p>Jupyter nbconvert 7.17.1 through 7.17.2 contains a path traversal vulnerability that allows attackers to read files by bypassing the IPythonRenderer._src_to_base64 containment check with symbolic links. Attackers can supply a notebook directory containing a symlinked image so HTMLExporter with embed_images base64-embeds files readable by the converting user into generated HTML.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-107469" data-description="the lwm2m client in subsys/net/lib/lwm2m enforces authorization in handle_request() only against the path in the coap request uri: the per-server access control list (config_lwm2m_access_control_enable) and the lwm2m rule that a non-bootstrap server must not operate on the security object (object 0). the json, senml json and senml cbor write handlers (do_write_op_json(), do_write_op_senml_json() and do_write_op_item()), however, take each record's target path from the payload (bn/n fields), overwrite msg->path with it, and create or write that path without re-checking access.
-
-a registered device-management server can therefore send a write (for example put to an object it may access, or a composite ipatch whose request path is empty) carrying records that address /0/... or any object denied to it by the access control list. the only remaining gate, lwm2m_engine_validate_write_access(), checks static resource permissions, and security object resources such as server uri, security mode, keys and the bootstrap-server flag are writable, so the write succeeds.
-
-this lets a device-management server overwrite the bootstrap and server credentials and uris held in the security object, persistently redirecting the device to an attacker-chosen server or breaking its connectivity, and lets one server bypass access control lists protecting objects belonging to another server in multi-server deployments. no memory corruption is involved.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-107469" target="_blank">CVE-2026-107469</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-06 10:17:53 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 7.2</p>
-                    <p>The LwM2M client in subsys/net/lib/lwm2m enforces authorization in handle_request() only against the path in the CoAP request URI: the per-server access control list (CONFIG_LWM2M_ACCESS_CONTROL_ENABLE) and the LwM2M rule that a non-bootstrap server must not operate on the Security object (Object 0). The JSON, SenML JSON and SenML CBOR write handlers (do_write_op_json(), do_write_op_senml_json() and do_write_op_item()), however, take each record's target path from the payload (bn/n fields), overwrite msg->path with it, and create or write that path without re-checking access.
-
-A registered device-management server can therefore send a write (for example PUT to an object it may access, or a composite iPATCH whose request path is empty) carrying records that address /0/... or any object denied to it by the access control list. The only remaining gate, lwm2m_engine_validate_write_access(), checks static resource permissions, and Security object resources such as Server URI, Security Mode, keys and the Bootstrap-Server flag are writable, so the write succeeds.
-
-This lets a device-management server overwrite the bootstrap and server credentials and URIs held in the Security object, persistently redirecting the device to an attacker-chosen server or breaking its connectivity, and lets one server bypass access control lists protecting objects belonging to another server in multi-server deployments. No memory corruption is involved.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-107468" data-description="the rfc 6528 initial sequence number (isn) generator in the zephyr tcp stack (subsys/net/ip/tcp.c, tcpv4_init_isn() / tcpv6_init_isn()) asked psa_hash_compute() for a sha-256 digest into a 16-byte buffer and ignored the return status. sha-256 needs 32 bytes, so the call always failed with psa_error_buffer_too_small. with the built-in mbed tls / tf-psa-crypto driver, the output buffer is filled with '!' on failure, so the keyed hash term was the constant 0x21212121. with other psa drivers the term was uninitialized stack contents. in both cases the isn no longer depends on the secret key or on the connection four-tuple.
-
-as a result, the isn of every tcp connection (active and passive opens) was a constant plus a coarse uptime-derived counter (k_ticks_to_ns_floor32(k_uptime_ticks()) >> 6). this affects any build with config_net_tcp and config_net_tcp_isn_rfc6528. that option is enabled by default whenever psa_want_alg_sha_256 is selected, for example by the tls ciphersuites, tls_credentials, mcumgr, updatehub, or the ipv6 privacy options. an off-path network attacker can learn the current counter phase by observing a single syn-ack from the device, then predict the sequence numbers of other connections.
-
-with predictable isns, an off-path attacker can blind-spoof tcp connections from trusted source addresses, inject data into unencrypted tcp sessions, or reset established connections with in-window rst segments. this is the attack class rfc 6528 is meant to prevent. sessions protected end to end (for example by tls) are exposed only to connection resets. the fix sizes the buffer with psa_hash_length(), checks the psa status, and falls back to sys_rand32_get() when the hash cannot be computed.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-107468" target="_blank">CVE-2026-107468</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-06 10:17:53 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 4.8</p>
-                    <p>The RFC 6528 initial sequence number (ISN) generator in the Zephyr TCP stack (subsys/net/ip/tcp.c, tcpv4_init_isn() / tcpv6_init_isn()) asked psa_hash_compute() for a SHA-256 digest into a 16-byte buffer and ignored the return status. SHA-256 needs 32 bytes, so the call always failed with PSA_ERROR_BUFFER_TOO_SMALL. With the built-in Mbed TLS / TF-PSA-Crypto driver, the output buffer is filled with '!' on failure, so the keyed hash term was the constant 0x21212121. With other PSA drivers the term was uninitialized stack contents. In both cases the ISN no longer depends on the secret key or on the connection four-tuple.
-
-As a result, the ISN of every TCP connection (active and passive opens) was a constant plus a coarse uptime-derived counter (k_ticks_to_ns_floor32(k_uptime_ticks()) >> 6). This affects any build with CONFIG_NET_TCP and CONFIG_NET_TCP_ISN_RFC6528. That option is enabled by default whenever PSA_WANT_ALG_SHA_256 is selected, for example by the TLS ciphersuites, tls_credentials, mcumgr, updatehub, or the IPv6 privacy options. An off-path network attacker can learn the current counter phase by observing a single SYN-ACK from the device, then predict the sequence numbers of other connections.
-
-With predictable ISNs, an off-path attacker can blind-spoof TCP connections from trusted source addresses, inject data into unencrypted TCP sessions, or reset established connections with in-window RST segments. This is the attack class RFC 6528 is meant to prevent. Sessions protected end to end (for example by TLS) are exposed only to connection resets. The fix sizes the buffer with PSA_HASH_LENGTH(), checks the PSA status, and falls back to sys_rand32_get() when the hash cannot be computed.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-107467" data-description="the bluetooth mesh firmware distribution server handles receivers get in handle_receivers_get() (subsys/bluetooth/mesh/dfd_srv.c). this handler limits the number of returned entries with min(cnt, srv->target_cnt - first), where first is the first index taken from the message. when first is greater than srv->target_cnt, the subtraction is negative after integer promotion. the min() macro then returns that negative value, and storing it in the uint16_t cnt wraps it to a large count. the loop then reads srv->targets[first + i] with no bound other than the response buffer's tailroom.
-
-any mesh node holding an application key bound to the firmware distribution server model can trigger this. within radio or relay range, it sends a 4-byte receivers get message whose first index is beyond the current receiver count. for example, any non-zero index when no receivers are configured, which is the default state. because first index can be as large as 65535, the reads can land up to roughly 1.3 mb past the targets array (with the default config_bt_mesh_dfd_srv_targets_max of 8).
-
-the server copies bit fields from the out-of-bounds memory into the receivers list response and sends it to the requester. this leaks fragments of adjacent device ram. a large index can also make the read hit unmapped or protected memory and fault, crashing the distributor node. the fix sends an empty list when first index is out of range, as the mesh dfu specification requires.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-107467" target="_blank">CVE-2026-107467</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-06 10:17:53 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 6.3</p>
-                    <p>The Bluetooth Mesh Firmware Distribution Server handles Receivers Get in handle_receivers_get() (subsys/bluetooth/mesh/dfd_srv.c). This handler limits the number of returned entries with MIN(cnt, srv->target_cnt - first), where first is the First Index taken from the message. When first is greater than srv->target_cnt, the subtraction is negative after integer promotion. The MIN() macro then returns that negative value, and storing it in the uint16_t cnt wraps it to a large count. The loop then reads srv->targets[first + i] with no bound other than the response buffer's tailroom.
-
-Any mesh node holding an application key bound to the Firmware Distribution Server model can trigger this. Within radio or relay range, it sends a 4-byte Receivers Get message whose First Index is beyond the current receiver count. For example, any non-zero index when no receivers are configured, which is the default state. Because First Index can be as large as 65535, the reads can land up to roughly 1.3 MB past the targets array (with the default CONFIG_BT_MESH_DFD_SRV_TARGETS_MAX of 8).
-
-The server copies bit fields from the out-of-bounds memory into the Receivers List response and sends it to the requester. This leaks fragments of adjacent device RAM. A large index can also make the read hit unmapped or protected memory and fault, crashing the distributor node. The fix sends an empty list when First Index is out of range, as the Mesh DFU specification requires.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-145804" data-description="itthinx affiliates wordpress plugin before 7.2.0 contains a cross-site request forgery vulnerability in affiliates_totals::view() that processes action=close_referrals get requests without nonce verification. attackers can induce a logged-in administrator to load a crafted url with step=2 to bulk close affiliate referrals, disrupting referral and payout records.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145804" target="_blank">CVE-2026-145804</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-06 09:16:46 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 4.3</p>
-                    <p>Itthinx Affiliates WordPress plugin before 7.2.0 contains a cross-site request forgery vulnerability in Affiliates_Totals::view() that processes action=close_referrals GET requests without nonce verification. Attackers can induce a logged-in administrator to load a crafted URL with step=2 to bulk close affiliate referrals, disrupting referral and payout records.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-145803" data-description="acf frontend admin 3.30.2 before 3.30.6 contains a missing authorization vulnerability in the add_user branch of main/frontend/forms/actions/user.php that lets authenticated users assign privileged roles. logged-in subscribers can submit a new-user form configured with a privileged new user role, bypassing the downgrade check, to create editor accounts with publishing capabilities.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145803" target="_blank">CVE-2026-145803</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-06 09:16:45 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 6.8</p>
-                    <p>ACF Frontend Admin 3.30.2 before 3.30.6 contains a missing authorization vulnerability in the add_user branch of main/frontend/forms/actions/user.php that lets authenticated users assign privileged roles. Logged-in Subscribers can submit a new-user form configured with a privileged New User Role, bypassing the downgrade check, to create Editor accounts with publishing capabilities.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-145802" data-description="repowise 0.57.0 through 0.63.0 contains a missing object-level authorization check in get_page() that allows repository-scoped token holders to read pages from other repositories. attackers supply an in-scope repo_id query value with a predictable page id to read wiki pages, summaries and metadata of out-of-scope repositories.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145802" target="_blank">CVE-2026-145802</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-06 09:16:45 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">LOW</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 3.1</p>
-                    <p>Repowise 0.57.0 through 0.63.0 contains a missing object-level authorization check in get_page() that allows repository-scoped token holders to read pages from other repositories. Attackers supply an in-scope repo_id query value with a predictable page id to read wiki pages, summaries and metadata of out-of-scope repositories.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-145801" data-description="gensio 2.1.2 through 2.8.15 and 3.0.0 before 3.0.5 contains an integer underflow vulnerability in lib/gensio_mux.c that allows remote peers to read heap memory by closing a mux channel mid-write. attackers can stall reading until a message is in flight then send mux_close_channel, receiving up to 64 kb of heap memory before an assertion crash.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145801" target="_blank">CVE-2026-145801</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-06 09:16:45 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 8.2</p>
-                    <p>gensio 2.1.2 through 2.8.15 and 3.0.0 before 3.0.5 contains an integer underflow vulnerability in lib/gensio_mux.c that allows remote peers to read heap memory by closing a mux channel mid-write. Attackers can stall reading until a message is in flight then send MUX_CLOSE_CHANNEL, receiving up to 64 KB of heap memory before an assertion crash.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-145800" data-description="gensio 2.8.15 and 3.0.0 through 3.0.4 contain a heap buffer overflow vulnerability in the msgdelim filter in lib/gensio_msgdelim.c that allows unauthenticated remote peers to write past the read buffer due to a crc size mismatch. attackers can send a message 2 bytes longer than readbuf to overwrite heap chunk metadata before crc validation, causing the process to abort when the filter is freed.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145800" target="_blank">CVE-2026-145800</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-06 09:16:45 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 5.9</p>
-                    <p>gensio 2.8.15 and 3.0.0 through 3.0.4 contain a heap buffer overflow vulnerability in the msgdelim filter in lib/gensio_msgdelim.c that allows unauthenticated remote peers to write past the read buffer due to a CRC size mismatch. Attackers can send a message 2 bytes longer than readbuf to overwrite heap chunk metadata before CRC validation, causing the process to abort when the filter is freed.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-145799" data-description="djvulibre through 3.5.30.1 contains an infinite loop vulnerability in djvumessagelite::insertarg() that allows attackers to cause denial of service via crafted djvu files. attackers can embed an incl chunk naming a missing component containing "%0!", causing ddjvuapi-based viewers and thumbnailers to hang at 100% cpu.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145799" target="_blank">CVE-2026-145799</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-06 09:16:45 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 5.5</p>
-                    <p>DjVuLibre through 3.5.30.1 contains an infinite loop vulnerability in DjVuMessageLite::InsertArg() that allows attackers to cause denial of service via crafted DjVu files. Attackers can embed an INCL chunk naming a missing component containing "%0!", causing ddjvuapi-based viewers and thumbnailers to hang at 100% CPU.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-145798" data-description="djvulibre through 3.5.30.1 contains an uncontrolled recursion vulnerability in djvudocument::process_threqs() that allows attackers to crash applications by supplying a corrupt th44 thumbnail chunk. attackers can trick users into opening or browsing a folder containing a crafted .djvu file, exhausting the stack and crashing viewers or thumbnailers like evince-thumbnailer.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145798" target="_blank">CVE-2026-145798</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-06 09:16:44 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 5.5</p>
-                    <p>DjVuLibre through 3.5.30.1 contains an uncontrolled recursion vulnerability in DjVuDocument::process_threqs() that allows attackers to crash applications by supplying a corrupt TH44 thumbnail chunk. Attackers can trick users into opening or browsing a folder containing a crafted .djvu file, exhausting the stack and crashing viewers or thumbnailers like evince-thumbnailer.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-145797" data-description="pi-hole ftl 6.8 with pi-hole core before 6.6 contains an sql injection vulnerability that allows authenticated admins to execute os commands as the pihole user via the files.gravity setting. attackers can set a single-quoted payload through patch /api/config and trigger gravity, injecting sql that calls the sqlite3 edit() function to run system commands.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145797" target="_blank">CVE-2026-145797</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-06 09:16:44 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 7.2</p>
-                    <p>Pi-hole FTL 6.8 with Pi-hole Core before 6.6 contains an SQL injection vulnerability that allows authenticated admins to execute OS commands as the pihole user via the files.gravity setting. Attackers can set a single-quoted payload through PATCH /api/config and trigger gravity, injecting SQL that calls the sqlite3 edit() function to run system commands.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-145796" data-description="lcapy through 1.26 contains a code injection vulnerability that allows attackers to execute python code by supplying crafted component values in netlist files parsed by lcapy.sym.parse. attackers can embed a sympify call with an __import__ payload in a shared netlist to execute code with the loading user's privileges.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145796" target="_blank">CVE-2026-145796</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-06 09:16:44 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 7.8</p>
-                    <p>Lcapy through 1.26 contains a code injection vulnerability that allows attackers to execute Python code by supplying crafted component values in netlist files parsed by lcapy.sym.parse. Attackers can embed a sympify call with an __import__ payload in a shared netlist to execute code with the loading user's privileges.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-145677" data-description="codeigniter4 4.0.0 through 4.7.6 contains a cross-site scripting vulnerability in anchor(), anchor_popup() and mailto() in system/helpers/url_helper.php, which do not escape url or e-mail values. attackers can supply urls or e-mail addresses containing quotes to break out of href attributes or the onclick window.open() string, executing script in users' browsers.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145677" target="_blank">CVE-2026-145677</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-06 09:16:44 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 6.1</p>
-                    <p>CodeIgniter4 4.0.0 through 4.7.6 contains a cross-site scripting vulnerability in anchor(), anchor_popup() and mailto() in system/Helpers/url_helper.php, which do not escape URL or e-mail values. Attackers can supply URLs or e-mail addresses containing quotes to break out of href attributes or the onclick window.open() string, executing script in users' browsers.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-145670" data-description="mediamtx 0.23.0 before 1.21.4 contains a credential disclosure vulnerability that allows callers with control api access to read stored secrets through configuration responses. attackers can retrieve hlscdnsecret, webrtc ice credentials, srt passphrases, whep/whip bearer tokens and url-embedded credentials to access hls streams or external services.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145670" target="_blank">CVE-2026-145670</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-06 09:16:43 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">LOW</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 2.7</p>
-                    <p>MediaMTX 0.23.0 before 1.21.4 contains a credential disclosure vulnerability that allows callers with Control API access to read stored secrets through configuration responses. Attackers can retrieve hlsCDNSecret, WebRTC ICE credentials, SRT passphrases, WHEP/WHIP bearer tokens and URL-embedded credentials to access HLS streams or external services.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-145669" data-description="jeecgboot before 3.9.6 contains a missing authorization vulnerability in onlinebaseextapicontroller that allows low-privileged authenticated users to bypass per-form authorization on /online/api endpoints. attackers can call queryalldatabytablename, cgformdeletedatabycode, crazyform, and cgreportgetdata to read, insert, update, or delete business data in any online form.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145669" target="_blank">CVE-2026-145669</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-06 09:16:43 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 8.1</p>
-                    <p>JeecgBoot before 3.9.6 contains a missing authorization vulnerability in OnlineBaseExtAPIController that allows low-privileged authenticated users to bypass per-form authorization on /online/api endpoints. Attackers can call queryAllDataByTableName, cgformDeleteDataByCode, crazyForm, and cgreportGetData to read, insert, update, or delete business data in any online form.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-145649" data-description="jeecgboot before 3.9.6 fails to limit verification attempts for the 6-digit sms code in the anonymous password-reset flow, allowing unauthenticated attackers to brute force reset codes. attackers knowing a victim's username and phone number can submit unlimited smscode guesses to /sys/user/passwordchange within the 600-second window to reset passwords and take over administrator accounts.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145649" target="_blank">CVE-2026-145649</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-06 09:16:42 CDT</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-145829" data-description="edgeless systems contrast through 1.28.1 contains an attestation binding weakness in attested tls that binds evidence to the tls public key but not the handshake. attackers who extract an enclave's tls private key via side-channel or tee flaws can reuse evidence to impersonate the attested workload to relying parties.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145829" target="_blank">CVE-2026-145829</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-06 13:17:00 CDT</p>
                     <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
                     <p><span class="feed-label">CVSS Score:</span> 7.4</p>
-                    <p>JeecgBoot before 3.9.6 fails to limit verification attempts for the 6-digit SMS code in the anonymous password-reset flow, allowing unauthenticated attackers to brute force reset codes. Attackers knowing a victim's username and phone number can submit unlimited smscode guesses to /sys/user/passwordChange within the 600-second window to reset passwords and take over administrator accounts.</p>
+                    <p>Edgeless Systems Contrast through 1.28.1 contains an attestation binding weakness in attested TLS that binds evidence to the TLS public key but not the handshake. Attackers who extract an enclave's TLS private key via side-channel or TEE flaws can reuse evidence to impersonate the attested workload to relying parties.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-145604" data-description="builderz labs mission control 2.1.0 before 2.4.0 contains an authorization bypass vulnerability that allows agent api keys to access other agents because the files, diagnostics and attribution routes under /api/agents/[id]/ omit requireagentselfaccess() checks. attackers holding one agent's key can read another same-workspace agent's files, task history and errors, and operator-scoped keys can overwrite its files, persona and working memory.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145604" target="_blank">CVE-2026-145604</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-06 09:16:42 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 7.1</p>
-                    <p>Builderz Labs Mission Control 2.1.0 before 2.4.0 contains an authorization bypass vulnerability that allows agent API keys to access other agents because the files, diagnostics and attribution routes under /api/agents/[id]/ omit requireAgentSelfAccess() checks. Attackers holding one agent's key can read another same-workspace agent's files, task history and errors, and operator-scoped keys can overwrite its files, persona and working memory.</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-145828" data-description="assinador serpro before 4.6.0 contains a missing origin validation vulnerability in its websocket signing bridge that allows any web origin to request signatures after pin unlock. malicious websites can connect to the local bridge and obtain valid icp-brasil cades/pkcs#7 signatures over attacker-chosen hashes without user confirmation, forging legally binding signatures under the victim's identity.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145828" target="_blank">CVE-2026-145828</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-06 13:17:00 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 5.3</p>
+                    <p>Assinador Serpro before 4.6.0 contains a missing origin validation vulnerability in its WebSocket signing bridge that allows any web origin to request signatures after PIN unlock. Malicious websites can connect to the local bridge and obtain valid ICP-Brasil CAdES/PKCS#7 signatures over attacker-chosen hashes without user confirmation, forging legally binding signatures under the victim's identity.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-144180" data-description="improper neutralization of input during web page generation ('cross-site scripting') vulnerability in fifu featured image from url (fifu) premium fifu-premium allows reflected xss.this issue affects featured image from url (fifu) premium: from n/a through 7.1.9.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-144180" target="_blank">CVE-2026-144180</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-06 07:17:18 CDT</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-145827" data-description="assinador serpro before 4.6.0 contains a cors misconfiguration vulnerability that allows malicious websites to access the local signing bridge by reflecting arbitrary origin headers with credentials. attackers can lure users to a crafted website that passes cors and private network access checks to send commands to the undertow http and websocket bridge on localhost.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145827" target="_blank">CVE-2026-145827</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-06 13:17:00 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 5.4</p>
+                    <p>Assinador Serpro before 4.6.0 contains a CORS misconfiguration vulnerability that allows malicious websites to access the local signing bridge by reflecting arbitrary Origin headers with credentials. Attackers can lure users to a crafted website that passes CORS and Private Network Access checks to send commands to the Undertow HTTP and WebSocket bridge on localhost.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-145826" data-description="assinador serpro before 4.6.0 contains an improper certificate validation vulnerability that allows network-positioned attackers to intercept https traffic by exploiting disabled tls certificate and hostname checks. attackers can present self-signed certificates to impersonate update, crl, ocsp and timestamp authority hosts, forging revocation status and timestamps or tampering with downloaded content.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145826" target="_blank">CVE-2026-145826</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-06 13:17:00 CDT</p>
                     <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 7.1</p>
-                    <p>Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting') vulnerability in Fifu Featured Image from URL (FIFU) Premium fifu-premium allows Reflected XSS.This issue affects Featured Image from URL (FIFU) Premium: from n/a through 7.1.9.</p>
+                    <p><span class="feed-label">CVSS Score:</span> 7.4</p>
+                    <p>Assinador Serpro before 4.6.0 contains an improper certificate validation vulnerability that allows network-positioned attackers to intercept HTTPS traffic by exploiting disabled TLS certificate and hostname checks. Attackers can present self-signed certificates to impersonate update, CRL, OCSP and timestamp authority hosts, forging revocation status and timestamps or tampering with downloaded content.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-145825" data-description="memphis through 1.4.4 contains a hardcoded default root password vulnerability that allows unauthenticated attackers to gain administrative access when root_password is unset. attackers can log in as root via post /api/usermgmt/login on the management api using the known password to control users, tenants, stations, and broker data.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145825" target="_blank">CVE-2026-145825</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-06 13:16:59 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">CRITICAL</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 9.8</p>
+                    <p>Memphis through 1.4.4 contains a hardcoded default root password vulnerability that allows unauthenticated attackers to gain administrative access when ROOT_PASSWORD is unset. Attackers can log in as root via POST /api/usermgmt/login on the management API using the known password to control users, tenants, stations, and broker data.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-145824" data-description="red star os 3.0 contains a privilege escalation vulnerability in securityd, which listens on a world-writable unix socket without checking callers. local users can send an executewithprivileges message naming a controlled script that the daemon executes as root.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145824" target="_blank">CVE-2026-145824</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-06 13:16:59 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 7.8</p>
+                    <p>Red Star OS 3.0 contains a privilege escalation vulnerability in securityd, which listens on a world-writable Unix socket without checking callers. Local users can send an ExecuteWithPrivileges message naming a controlled script that the daemon executes as root.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-145823" data-description="red star os 3.0 contains an os command injection vulnerability in the duid root daemon via a world-writable system v shared memory segment. local attackers can write a mount-vdi command with a malicious image path containing quote-breaking command substitution to execute arbitrary commands as root.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145823" target="_blank">CVE-2026-145823</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-06 13:16:59 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 7.8</p>
+                    <p>Red Star OS 3.0 contains an os command injection vulnerability in the duid root daemon via a world-writable System V shared memory segment. Local attackers can write a mount-VDI command with a malicious image path containing quote-breaking command substitution to execute arbitrary commands as root.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-145822" data-description="red star os 3.0 contains an os command injection vulnerability in the imagemount binary that allows local users to escalate to root by passing shell metacharacters in the directory argument. attackers with passwordless sudo access to imagemount can inject commands via the unsanitized directory field processed by popen() as root to gain full system control.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145822" target="_blank">CVE-2026-145822</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-06 13:16:59 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 7.8</p>
+                    <p>Red Star OS 3.0 contains an os command injection vulnerability in the imagemount binary that allows local users to escalate to root by passing shell metacharacters in the directory argument. Attackers with passwordless sudo access to imagemount can inject commands via the unsanitized directory field processed by popen() as root to gain full system control.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-145821" data-description="sim before 0.9.65 contains a path traversal vulnerability that allows unauthenticated attackers to read private azure blob files by abusing the public key prefix check in the file serve route. attackers can request a url-encoded key like organization-logos/../workspace/<workspaceid>/<file>, which the azure blob sdk normalizes, exposing private workspace files.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145821" target="_blank">CVE-2026-145821</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-06 13:16:59 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 5.9</p>
+                    <p>Sim before 0.9.65 contains a path traversal vulnerability that allows unauthenticated attackers to read private Azure Blob files by abusing the public key prefix check in the file serve route. Attackers can request a URL-encoded key like organization-logos/../workspace/<workspaceId>/<file>, which the Azure Blob SDK normalizes, exposing private workspace files.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-145820" data-description="dragonfly through 2.1.0 contains a memory exhaustion vulnerability in respsrvparser::parsearg that allows remote unauthenticated attackers to force 1 mib preallocation per connection via resp bulk length headers. attackers can open many connections sending small $1048576 headers before authentication, bypassing maxmemory accounting to exhaust host memory and crash the server.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145820" target="_blank">CVE-2026-145820</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-06 13:16:58 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 7.5</p>
+                    <p>Dragonfly through 2.1.0 contains a memory exhaustion vulnerability in RespSrvParser::ParseArg that allows remote unauthenticated attackers to force 1 MiB preallocation per connection via RESP bulk length headers. Attackers can open many connections sending small $1048576 headers before authentication, bypassing maxmemory accounting to exhaust host memory and crash the server.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-145819" data-description="remark42 through 1.18.0 contains a path traversal vulnerability that allows authenticated commenters to touch, probe, and delete files by embedding '..' segments in comment img src paths. attackers can post a comment with an image url ending in /../<filename> so that admin deletion removes files such as the bolt database, causing data loss and denial of service.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145819" target="_blank">CVE-2026-145819</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-06 13:16:58 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 5.9</p>
+                    <p>Remark42 through 1.18.0 contains a path traversal vulnerability that allows authenticated commenters to touch, probe, and delete files by embedding '..' segments in comment img src paths. Attackers can post a comment with an image URL ending in /../<filename> so that admin deletion removes files such as the bolt database, causing data loss and denial of service.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-145818" data-description="gitbucket through 4.48.0 contains an incorrect authorization vulnerability in apirepositorywebhookcontrollerbase that allows non-owner write collaborators to create, modify, and delete webhooks because routes use writableusersonly instead of owneronly. attackers can change webhook target urls, events, and secrets via the hooks api to redirect event deliveries, break ci integrations, or trigger server-side requests to internal addresses.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145818" target="_blank">CVE-2026-145818</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-06 13:16:58 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 4.3</p>
+                    <p>GitBucket through 4.48.0 contains an incorrect authorization vulnerability in ApiRepositoryWebhookControllerBase that allows non-owner write collaborators to create, modify, and delete webhooks because routes use writableUsersOnly instead of ownerOnly. Attackers can change webhook target URLs, events, and secrets via the hooks API to redirect event deliveries, break CI integrations, or trigger server-side requests to internal addresses.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-145817" data-description="setuptools through 84.2.1 contains an exclusion bypass vulnerability in build_py.exclude_data_files and discovery._filter because exclude_package_data and find_packages patterns use byte-exact fnmatch without unicode normalization. nfd file or package names on disk fail to match nfc patterns, so author-excluded data files or packages are silently included in published wheels or source distributions.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145817" target="_blank">CVE-2026-145817</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-06 13:16:58 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 4.7</p>
+                    <p>Setuptools through 84.2.1 contains an exclusion bypass vulnerability in build_py.exclude_data_files and discovery._Filter because exclude_package_data and find_packages patterns use byte-exact fnmatch without Unicode normalization. NFD file or package names on disk fail to match NFC patterns, so author-excluded data files or packages are silently included in published wheels or source distributions.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-145816" data-description="plv8 through 3.2.5 contains an out-of-bounds read vulnerability that allows low-privileged roles to crash the database server by passing unvalidated argument indexes to window function accessors. attackers who can create a plv8 window function can call winobj.get_func_arg_current, get_func_arg_in_partition, or get_func_arg_in_frame with out-of-range indexes to repeatedly segfault backends and terminate all sessions.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145816" target="_blank">CVE-2026-145816</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-06 13:16:58 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 6.5</p>
+                    <p>plv8 through 3.2.5 contains an out-of-bounds read vulnerability that allows low-privileged roles to crash the database server by passing unvalidated argument indexes to window function accessors. Attackers who can create a plv8 WINDOW function can call winobj.get_func_arg_current, get_func_arg_in_partition, or get_func_arg_in_frame with out-of-range indexes to repeatedly segfault backends and terminate all sessions.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-145815" data-description="xxl-job through 3.5.0 contains a missing authorization vulnerability in the /jobinfo/update endpoint that allows authenticated group-scoped users to take over jobs in other job groups by checking permissions only against the requested destination jobgroup. attackers can submit another group's job id with their own group id to move the job and replace its schedule, executor handler and parameters, then start, stop and trigger it.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145815" target="_blank">CVE-2026-145815</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-06 13:16:57 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 7.6</p>
+                    <p>xxl-job through 3.5.0 contains a missing authorization vulnerability in the /jobinfo/update endpoint that allows authenticated group-scoped users to take over jobs in other job groups by checking permissions only against the requested destination jobGroup. Attackers can submit another group's job id with their own group id to move the job and replace its schedule, executor handler and parameters, then start, stop and trigger it.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-145814" data-description="metersphere 3.6.4-lts through 3.6.10-lts contains an authentication bypass vulnerability in apikeyhandler.getuser that allows unauthenticated attackers to log in using only a valid accesskey. attackers can send a signature header lacking the '|' separator to skip secretkey, accesskey match, and timestamp checks, gaining the key owner's privileges, including administrator control.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145814" target="_blank">CVE-2026-145814</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-06 13:16:57 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 8.1</p>
+                    <p>MeterSphere 3.6.4-lts through 3.6.10-lts contains an authentication bypass vulnerability in ApiKeyHandler.getUser that allows unauthenticated attackers to log in using only a valid accessKey. Attackers can send a signature header lacking the '|' separator to skip secretKey, accessKey match, and timestamp checks, gaining the key owner's privileges, including administrator control.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-145813" data-description="aptos go sdk through 1.14.0 and 2.0.0 through 2.3.0 contains an unbounded allocation vulnerability in multikey.unmarshalbcs and multikeysignature.unmarshalbcs that allows unauthenticated attackers to exhaust memory. attackers can supply bcs bytes with a huge uleb128 element count, such as ff ff ff ff 0f, in multikey transactions or authenticators to crash the process via out-of-memory.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-145813" target="_blank">CVE-2026-145813</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-06 13:16:57 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 7.5</p>
+                    <p>Aptos Go SDK through 1.14.0 and 2.0.0 through 2.3.0 contains an unbounded allocation vulnerability in MultiKey.UnmarshalBCS and MultiKeySignature.UnmarshalBCS that allows unauthenticated attackers to exhaust memory. Attackers can supply BCS bytes with a huge ULEB128 element count, such as FF FF FF FF 0F, in MultiKey transactions or authenticators to crash the process via out-of-memory.</p>
                 </div>
         
             </div>
