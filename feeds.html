@@ -34,164 +34,172 @@
             <div class="feed-preview" id="cveFeed">
                 <div class="feed-header">Latest Vulnerabilities</div>
     
-                <div class="cve-entry" data-cve-id="CVE-2026-86982" data-description="an out-of-bounds write issue was addressed with improved bounds checking. this issue is fixed in ios 26.7.2 and ipados 26.7.2, ios 27.2 and ipados 27.2, macos golden gate 27.2, macos sequoia 15.8.2, macos tahoe 26.7.4, tvos 27.2, visionos 27.2. processing a maliciously crafted image may lead to a denial-of-service.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-86982" target="_blank">CVE-2026-86982</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-14 16:19:32 CDT</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-92242" data-description="the goep (obex) l2cap transport in subsys/bluetooth/host/classic/goep.c supplies l2cap_alloc_buf() as the .alloc_buf receive-buffer operation for every goep v2 channel, and it allocates from the shared, statically sized goep_rx_pool with k_forever. that callback runs on the bluetooth rx work queue (bt_workq, thread bt rx wq), which is also the only context that ever releases those buffers — bt_l2cap_br_recv_seg() calls goep_l2cap_recv() and then net_buf_unref() on the same stack, and bt_obex_recv() never defers ownership. a wait there can therefore never be satisfied. the sibling avrcp browsing allocator was changed from k_forever to k_no_wait for exactly this reason, but goep was not.
+
+a remote br/edr peer that reaches an encrypted link and connects a goep/obex psm (pbap, map, opp or bip) can drain the pool with about four l2cap i-frames. bt_l2cap_br_recv_seg() in subsys/bluetooth/host/classic/l2cap_br.c accepts the peer-supplied 16-bit sdu length on a sar_start i-frame without validating it against br_chan->rx.mtu — the check its seg_recv twin and the le path both perform — and its only accumulation guard compares br_chan->_sdu->len, the head fragment's length rather than the chain total, so it stops bounding reassembly as soon as fragments are needed. continuation frames then drive net_buf_append_bytes() through l2cap_br_alloc_frag(), which discards the caller's k_no_wait and re-enters goep's blocking allocator. independently, because goep_rx_pool is shared across all goep channels while its depth only scales with config_bt_max_conn, peers that open a sar_start and stall can pin the pool without sending oversized sdus at all.
+
+once the pool is empty the rx work-queue thread sleeps in net_buf_alloc() holding the very buffers it is waiting for. all hci receive processing stops for every connection and every protocol, disconnect and link-loss handling never runs, and an application calling bt_conn_disconnect() only queues work onto the wedged queue. the hang is permanent until reset. impact is availability only — there is no out-of-bounds access and no information disclosure. exploitation requires config_bt_goep (experimental, opt-in, pulled in by the obex profiles) with an application-registered goep v2 l2cap transport; the goep-over-rfcomm transport is unaffected.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-92242" target="_blank">CVE-2026-92242</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-14 17:18:10 CDT</p>
                     <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
                     <p><span class="feed-label">CVSS Score:</span> 6.5</p>
-                    <p>An out-of-bounds write issue was addressed with improved bounds checking. This issue is fixed in iOS 26.7.2 and iPadOS 26.7.2, iOS 27.2 and iPadOS 27.2, macOS Golden Gate 27.2, macOS Sequoia 15.8.2, macOS Tahoe 26.7.4, tvOS 27.2, visionOS 27.2. Processing a maliciously crafted image may lead to a denial-of-service.</p>
+                    <p>The GOEP (OBEX) L2CAP transport in subsys/bluetooth/host/classic/goep.c supplies l2cap_alloc_buf() as the .alloc_buf receive-buffer operation for every GOEP v2 channel, and it allocates from the shared, statically sized goep_rx_pool with K_FOREVER. That callback runs on the Bluetooth RX work queue (bt_workq, thread BT RX WQ), which is also the only context that ever releases those buffers — bt_l2cap_br_recv_seg() calls goep_l2cap_recv() and then net_buf_unref() on the same stack, and bt_obex_recv() never defers ownership. A wait there can therefore never be satisfied. The sibling AVRCP browsing allocator was changed from K_FOREVER to K_NO_WAIT for exactly this reason, but GOEP was not.
+
+A remote BR/EDR peer that reaches an encrypted link and connects a GOEP/OBEX PSM (PBAP, MAP, OPP or BIP) can drain the pool with about four L2CAP I-frames. bt_l2cap_br_recv_seg() in subsys/bluetooth/host/classic/l2cap_br.c accepts the peer-supplied 16-bit SDU length on a SAR_START I-frame without validating it against br_chan->rx.mtu — the check its seg_recv twin and the LE path both perform — and its only accumulation guard compares br_chan->_sdu->len, the head fragment's length rather than the chain total, so it stops bounding reassembly as soon as fragments are needed. Continuation frames then drive net_buf_append_bytes() through l2cap_br_alloc_frag(), which discards the caller's K_NO_WAIT and re-enters GOEP's blocking allocator. Independently, because goep_rx_pool is shared across all GOEP channels while its depth only scales with CONFIG_BT_MAX_CONN, peers that open a SAR_START and stall can pin the pool without sending oversized SDUs at all.
+
+Once the pool is empty the RX work-queue thread sleeps in net_buf_alloc() holding the very buffers it is waiting for. All HCI receive processing stops for every connection and every protocol, disconnect and link-loss handling never runs, and an application calling bt_conn_disconnect() only queues work onto the wedged queue. The hang is permanent until reset. Impact is availability only — there is no out-of-bounds access and no information disclosure. Exploitation requires CONFIG_BT_GOEP (experimental, opt-in, pulled in by the OBEX profiles) with an application-registered GOEP v2 L2CAP transport; the GOEP-over-RFCOMM transport is unaffected.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-86980" data-description="the issue was addressed with improved memory handling. this issue is fixed in ios 26.7.4 and ipados 26.7.4, ios 27.2 and ipados 27.2, macos golden gate 27.2, tvos 27.2, visionos 27.2, watchos 27.2. an attacker in physical proximity may be able to corrupt process memory.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-86980" target="_blank">CVE-2026-86980</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-14 16:19:32 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
-                    <p>The issue was addressed with improved memory handling. This issue is fixed in iOS 26.7.4 and iPadOS 26.7.4, iOS 27.2 and iPadOS 27.2, macOS Golden Gate 27.2, tvOS 27.2, visionOS 27.2, watchOS 27.2. An attacker in physical proximity may be able to corrupt process memory.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-73677" data-description="rejected reason: this cve id has been rejected or withdrawn by its cve numbering authority.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-73677" target="_blank">CVE-2026-73677</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-14 16:19:30 CDT</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-69700" data-description="rejected reason: this cve id has been rejected or withdrawn by its cve numbering authority.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-69700" target="_blank">CVE-2026-69700</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-14 17:18:09 CDT</p>
                     <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
                     <p><span class="feed-label">CVSS Score:</span> N/A</p>
                     <p>Rejected reason: This CVE ID has been rejected or withdrawn by its CVE Numbering Authority.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-65387" data-description="an out-of-bounds read issue existed that led to the disclosure of kernel memory. this was addressed with improved input validation. this issue is fixed in ios 26.7.4 and ipados 26.7.4, ios 27.2 and ipados 27.2, macos golden gate 27.2, macos sequoia 15.8.4, macos tahoe 26.7.4, tvos 27.2, visionos 27.2, watchos 27.2. an app may be able to disclose kernel memory.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-65387" target="_blank">CVE-2026-65387</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-14 16:19:29 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
-                    <p>An out-of-bounds read issue existed that led to the disclosure of kernel memory. This was addressed with improved input validation. This issue is fixed in iOS 26.7.4 and iPadOS 26.7.4, iOS 27.2 and iPadOS 27.2, macOS Golden Gate 27.2, macOS Sequoia 15.8.4, macOS Tahoe 26.7.4, tvOS 27.2, visionOS 27.2, watchOS 27.2. An app may be able to disclose kernel memory.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-65386" data-description="a permissions issue was addressed with additional restrictions. this issue is fixed in ios 26.7.2 and ipados 26.7.2, ios 27.2 and ipados 27.2, macos golden gate 27.2, macos sequoia 15.8.4, macos tahoe 26.7.2. an app may be able to access sensitive user data.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-65386" target="_blank">CVE-2026-65386</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-14 16:19:29 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
-                    <p>A permissions issue was addressed with additional restrictions. This issue is fixed in iOS 26.7.2 and iPadOS 26.7.2, iOS 27.2 and iPadOS 27.2, macOS Golden Gate 27.2, macOS Sequoia 15.8.4, macOS Tahoe 26.7.2. An app may be able to access sensitive user data.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-47108" data-description="rejected reason: this cve id has been rejected or withdrawn by its cve numbering authority.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-47108" target="_blank">CVE-2026-47108</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-14 16:19:29 CDT</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-69699" data-description="rejected reason: this cve id has been rejected or withdrawn by its cve numbering authority.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-69699" target="_blank">CVE-2026-69699</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-14 17:18:09 CDT</p>
                     <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
                     <p><span class="feed-label">CVSS Score:</span> N/A</p>
                     <p>Rejected reason: This CVE ID has been rejected or withdrawn by its CVE Numbering Authority.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-22057" data-description="storagegrid (formerly storagegrid webscale) versions 11.9 and higher are susceptible to a cross-site scripting (xss) vulnerability. successful exploit requires the attacker to have low privileged s3 access and to identify and then trick a tenant user into clicking a specially crafted link.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-22057" target="_blank">CVE-2026-22057</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-14 16:19:29 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
-                    <p>StorageGRID (formerly StorageGRID Webscale) versions 11.9 and higher are susceptible to a Cross-Site Scripting (XSS) vulnerability. Successful exploit requires the attacker to have low privileged S3 access and to identify and then trick a tenant user into clicking a specially crafted link.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-151929" data-description="baarai artex before 0.7.1 contains an incomplete denylist in alwaysallowdenylist that omits git and cmake, allowing argv allow rules to skip approval for code-executing commands. attackers can leverage an always-allow rule for cmake or git to run cmake -p scripts or git -c alias commands without human approval.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-151929" target="_blank">CVE-2026-151929</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-14 16:19:28 CDT</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-151977" data-description="readeck through 0.23.6 contains a server-side request forgery vulnerability in the wallabag importer that allows authenticated users to reach internal hosts by supplying a crafted url form field. attackers can submit requests to the wallabag import endpoints so wallabag.go uses http.defaultclient against loopback, rfc1918 and link-local addresses, mapping internal http services via error messages.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-151977" target="_blank">CVE-2026-151977</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-14 17:18:09 CDT</p>
                     <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 4.8</p>
-                    <p>BaaRai ARTEX before 0.7.1 contains an incomplete denylist in alwaysAllowDenylist that omits git and cmake, allowing argv allow rules to skip approval for code-executing commands. Attackers can leverage an always-allow rule for cmake or git to run cmake -P scripts or git -c alias commands without human approval.</p>
+                    <p><span class="feed-label">CVSS Score:</span> 4.3</p>
+                    <p>Readeck through 0.23.6 contains a server-side request forgery vulnerability in the Wallabag importer that allows authenticated users to reach internal hosts by supplying a crafted url form field. Attackers can submit requests to the wallabag import endpoints so wallabag.go uses http.DefaultClient against loopback, RFC1918 and link-local addresses, mapping internal HTTP services via error messages.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-151928" data-description="baarai artex from 0.7.0 before 0.7.1 contains a security policy bypass vulnerability that allows attackers to evade operator-configured argv deny or ask rules by wrapping or chaining bash commands. attackers can prefix programs with wrappers like command, env, or exec, or append lists such as '; true', causing argvrulematches to fail and guard to allow the blocked command.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-151928" target="_blank">CVE-2026-151928</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-14 16:19:28 CDT</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-151976" data-description="gpac mp4box through 26.07.0 contains a null pointer dereference vulnerability in gf_filter_pid_send_event_downstream() in src/filter_core/filter_pid.c that dereferences detached pid filter pointers. attackers can supply a crafted scene imported with mp4box -add whose stop event reset leaves a detached destination, crashing mp4box and causing denial of service.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-151976" target="_blank">CVE-2026-151976</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-14 17:18:09 CDT</p>
                     <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 4.8</p>
-                    <p>BaaRai ARTEX from 0.7.0 before 0.7.1 contains a security policy bypass vulnerability that allows attackers to evade operator-configured argv deny or ask rules by wrapping or chaining Bash commands. Attackers can prefix programs with wrappers like command, env, or exec, or append lists such as '; true', causing argvRuleMatches to fail and guard to allow the blocked command.</p>
+                    <p><span class="feed-label">CVSS Score:</span> 5.5</p>
+                    <p>GPAC MP4Box through 26.07.0 contains a NULL pointer dereference vulnerability in gf_filter_pid_send_event_downstream() in src/filter_core/filter_pid.c that dereferences detached PID filter pointers. Attackers can supply a crafted scene imported with MP4Box -add whose STOP event reset leaves a detached destination, crashing MP4Box and causing denial of service.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-151927" data-description="baarai artex before 0.7.1 runs the agent command executor as root in the server's container and pid namespace, allowing agent shell code to read server secrets and signing keys. attackers achieving shell execution through prompt injection can read /proc/<server-pid>/environ and /app/keys to recover database credentials, llm api keys, and jwt signing keys for console session forgery.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-151927" target="_blank">CVE-2026-151927</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-14 16:19:27 CDT</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-151975" data-description="gpac mp4box through 26.07.0 contains a use-after-free vulnerability in gf_filter_packet_destroy() that allows attackers to crash the application through failed filter setup. attackers can supply a crafted scene imported with mp4box -add referencing a fragment-only or cgi-parameter source url, causing freed pid structures to be read and mp4box to crash.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-151975" target="_blank">CVE-2026-151975</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-14 17:18:08 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 6.6</p>
+                    <p>GPAC MP4Box through 26.07.0 contains a use-after-free vulnerability in gf_filter_packet_destroy() that allows attackers to crash the application through failed filter setup. Attackers can supply a crafted scene imported with MP4Box -add referencing a fragment-only or CGI-parameter source URL, causing freed PID structures to be read and MP4Box to crash.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-151974" data-description="net-snmp snmpd 5.10.pre1 before 5.10.rc2 contains an improper privilege management vulnerability that allows snmp write users to modify nsextendconfigtable without the enable_extend_write_access guard. attackers with a writable community or snmpv3 user can create an nsextendconfigtable row with arbitrary commands, run it, and execute commands as the snmpd process, typically root.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-151974" target="_blank">CVE-2026-151974</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-14 17:18:08 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 8.8</p>
+                    <p>Net-SNMP snmpd 5.10.pre1 before 5.10.rc2 contains an improper privilege management vulnerability that allows SNMP write users to modify nsExtendConfigTable without the ENABLE_EXTEND_WRITE_ACCESS guard. Attackers with a writable community or SNMPv3 user can create an nsExtendConfigTable row with arbitrary commands, run it, and execute commands as the snmpd process, typically root.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-151973" data-description="net-snmp snmpd 5.10.pre2 before 5.10.rc2 contains a missing authorization vulnerability where linux builds lacking netlink/route/addr.h silently drop the mibii vacm access control modules. unauthenticated remote attackers can send snmpv1 or snmpv2c get and set requests with any community string to modify net-snmp-extend-mib nsextendconfigtable and execute commands as the snmpd user.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-151973" target="_blank">CVE-2026-151973</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-14 17:18:08 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">CRITICAL</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 9.8</p>
+                    <p>Net-SNMP snmpd 5.10.pre2 before 5.10.rc2 contains a missing authorization vulnerability where Linux builds lacking netlink/route/addr.h silently drop the mibII VACM access control modules. Unauthenticated remote attackers can send SNMPv1 or SNMPv2c GET and SET requests with any community string to modify NET-SNMP-EXTEND-MIB nsExtendConfigTable and execute commands as the snmpd user.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-151972" data-description="ion-dtn through 4.2.1-a.2 contains a memory leak in ltpei_parse_extension() that allows unauthenticated remote attackers to exhaust ion working memory via malformed ltp header extensions. attackers can send six-byte udp datagrams with zero, truncated, or oversized extension lengths to leak memory blocks until allocation fails and udplsi terminates.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-151972" target="_blank">CVE-2026-151972</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-14 17:18:08 CDT</p>
                     <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
                     <p><span class="feed-label">CVSS Score:</span> 7.5</p>
-                    <p>BaaRai ARTEX before 0.7.1 runs the agent command executor as root in the server's container and PID namespace, allowing agent shell code to read server secrets and signing keys. Attackers achieving shell execution through prompt injection can read /proc/<server-pid>/environ and /app/keys to recover database credentials, LLM API keys, and JWT signing keys for console session forgery.</p>
+                    <p>ION-DTN through 4.2.1-a.2 contains a memory leak in ltpei_parse_extension() that allows unauthenticated remote attackers to exhaust ION working memory via malformed LTP header extensions. Attackers can send six-byte UDP datagrams with zero, truncated, or oversized extension lengths to leak memory blocks until allocation fails and udplsi terminates.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-151926" data-description="baarai artex before 0.7.1 contains an authorization bypass vulnerability because executeextratool and monitor tools are omitted from defaultenabledtools and rule loading fails open. prompt-injected agents can run mcp, deferred and monitor tool calls, or any tool during rule or settings load failures, bypassing operator deny and approval rules.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-151926" target="_blank">CVE-2026-151926</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-14 16:19:27 CDT</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-151971" data-description="ion-dtn through 4.2.1-a.2 contains an integer overflow vulnerability in insertdatasegment() that allows unauthenticated remote attackers to terminate the ltp input daemon. attackers can send a red checkpoint segment with offset 0x7fffffff and length 1, causing constructreceptionclaim() to fail a chkerr check and abort udplsi.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-151971" target="_blank">CVE-2026-151971</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-14 17:18:08 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 7.5</p>
+                    <p>ION-DTN through 4.2.1-a.2 contains an integer overflow vulnerability in insertDataSegment() that allows unauthenticated remote attackers to terminate the LTP input daemon. Attackers can send a red checkpoint segment with offset 0x7fffffff and length 1, causing constructReceptionClaim() to fail a CHKERR check and abort udplsi.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-151970" data-description="ion-dtn through 4.2.1-a.2 contains an integer overflow vulnerability in handlefiledatapdu() in cfdp/library/libcfdpp.c that allows unauthenticated remote cfdp peers to terminate the receiving cfdp process. attackers can send a single file data pdu with a large-file offset of 0x8000000000000000, producing a negative ilseek() offset that triggers an unrecoverable sdr error and crashes processes such as bputa.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-151970" target="_blank">CVE-2026-151970</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-14 17:18:07 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 7.5</p>
+                    <p>ION-DTN through 4.2.1-a.2 contains an integer overflow vulnerability in handleFileDataPdu() in cfdp/library/libcfdpP.c that allows unauthenticated remote CFDP peers to terminate the receiving CFDP process. Attackers can send a single File Data PDU with a large-file offset of 0x8000000000000000, producing a negative ilseek() offset that triggers an unrecoverable SDR error and crashes processes such as bputa.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-151969" data-description="ion-dtn through 4.2.1-a.2 contains an improper validation of specified quantity vulnerability in the bpv7 imc destinations extension block parser that allows unauthenticated remote attackers to crash the convergence-layer input daemon. attackers can send a single bundle with an imc block declaring zero destinations, causing imc_parse() to call mtake() with size zero and trigger an unrecoverable sdr error that terminates daemons like udpcli.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-151969" target="_blank">CVE-2026-151969</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-14 17:18:07 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 7.5</p>
+                    <p>ION-DTN through 4.2.1-a.2 contains an improper validation of specified quantity vulnerability in the BPv7 IMC destinations extension block parser that allows unauthenticated remote attackers to crash the convergence-layer input daemon. Attackers can send a single bundle with an IMC block declaring zero destinations, causing imc_parse() to call MTAKE() with size zero and trigger an unrecoverable SDR error that terminates daemons like udpcli.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-151968" data-description="ion-dtn through 4.2.1-a.2 contains a reachable assertion vulnerability in bpv7 bundle acquisition that allows unauthenticated remote attackers to terminate convergence-layer input daemons such as udpcli. attackers can send a single bundle with an out-of-range qos class-of-service value that triggers sm_abort() in bprecvtally(), stopping bundle reception on that induct.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-151968" target="_blank">CVE-2026-151968</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-14 17:18:07 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 7.5</p>
+                    <p>ION-DTN through 4.2.1-a.2 contains a reachable assertion vulnerability in BPv7 bundle acquisition that allows unauthenticated remote attackers to terminate convergence-layer input daemons such as udpcli. Attackers can send a single bundle with an out-of-range QoS class-of-service value that triggers sm_Abort() in bpRecvTally(), stopping bundle reception on that induct.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-151967" data-description="invoiceplane through 1.7.2 contains a stored cross-site scripting vulnerability that allows administrators to inject javascript by saving an unvalidated system_theme setting value. attackers can submit an attribute-breakout payload that bypasses xss_clean() and executes on the login page to capture credentials, including the primary administrator's.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-151967" target="_blank">CVE-2026-151967</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-14 17:18:07 CDT</p>
                     <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
                     <p><span class="feed-label">CVSS Score:</span> 4.8</p>
-                    <p>BaaRai ARTEX before 0.7.1 contains an authorization bypass vulnerability because ExecuteExtraTool and Monitor tools are omitted from defaultEnabledTools and rule loading fails open. Prompt-injected agents can run MCP, deferred and Monitor tool calls, or any tool during rule or settings load failures, bypassing operator deny and approval rules.</p>
+                    <p>InvoicePlane through 1.7.2 contains a stored cross-site scripting vulnerability that allows administrators to inject JavaScript by saving an unvalidated system_theme setting value. Attackers can submit an attribute-breakout payload that bypasses xss_clean() and executes on the login page to capture credentials, including the primary administrator's.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-151925" data-description="baarai artex before 0.7.1 contains an authorization bypass vulnerability that allows the planner agent to widen its own task scope by inserting company rows through add_task_scope. attackers can use prompt injection to induce the planner into adding another company, exposing that company's assets in list_assets and, when lesson injection is enabled, its lessons across engagements.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-151925" target="_blank">CVE-2026-151925</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-14 16:19:27 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-online">CRITICAL</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 9.8</p>
-                    <p>BaaRai ARTEX before 0.7.1 contains an authorization bypass vulnerability that allows the planner agent to widen its own task scope by inserting company rows through add_task_scope. Attackers can use prompt injection to induce the planner into adding another company, exposing that company's assets in list_assets and, when lesson injection is enabled, its lessons across engagements.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-151924" data-description="baarai artex before 0.7.1 contains a provenance check bypass that allows an agent to record unverified facts by declaring the operator_input source in record_fact. attackers who induce a worker to label a claim operator_input with observed confidence can have prove_goal mark goals met without recorded evidence, falsely completing tasks.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-151924" target="_blank">CVE-2026-151924</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-14 16:19:27 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">LOW</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 3.7</p>
-                    <p>BaaRai ARTEX before 0.7.1 contains a provenance check bypass that allows an agent to record unverified facts by declaring the operator_input source in record_fact. Attackers who induce a worker to label a claim operator_input with observed confidence can have prove_goal mark goals met without recorded evidence, falsely completing tasks.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-151923" data-description="baarai artex before 0.7.1 contains local secret exposure and target-gate bypass vulnerabilities that allow agent subprocesses and local users to access server secrets in non-root installations. attackers can induce agent commands to read jwt.key, secret.key, and the world-readable config.json database password, or use custom python tools to reach unapproved targets.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-151923" target="_blank">CVE-2026-151923</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-14 16:19:27 CDT</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-151966" data-description="parsimonious through 0.11.0 contains an uncontrolled recursion vulnerability in expression.match_core() that allows remote attackers to crash parsing requests by supplying deeply nested input. attackers can submit roughly 500 bytes of nested text to grammar.parse() or expression.match(), raising an unhandled recursionerror that escapes parseerror handling and aborts the request.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-151966" target="_blank">CVE-2026-151966</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-14 17:18:07 CDT</p>
                     <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 6.2</p>
-                    <p>BaaRai ARTEX before 0.7.1 contains local secret exposure and target-gate bypass vulnerabilities that allow agent subprocesses and local users to access server secrets in non-root installations. Attackers can induce agent commands to read jwt.key, secret.key, and the world-readable config.json database password, or use custom Python tools to reach unapproved targets.</p>
+                    <p><span class="feed-label">CVSS Score:</span> 5.3</p>
+                    <p>Parsimonious through 0.11.0 contains an uncontrolled recursion vulnerability in Expression.match_core() that allows remote attackers to crash parsing requests by supplying deeply nested input. Attackers can submit roughly 500 bytes of nested text to Grammar.parse() or Expression.match(), raising an unhandled RecursionError that escapes ParseError handling and aborts the request.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-151922" data-description="baarai artex before 0.7.1 contains an authorization bypass vulnerability that allows intercept rules on deferred custom or mcp tools to be skipped because guard.applyintercept matches only the executeextratool wrapper name. attackers, including via prompt injection, can invoke a restricted deferred tool through executeextratool to run it without the operator's configured deny or approval rules.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-151922" target="_blank">CVE-2026-151922</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-14 16:19:27 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 4.8</p>
-                    <p>BaaRai ARTEX before 0.7.1 contains an authorization bypass vulnerability that allows intercept rules on deferred custom or MCP tools to be skipped because guard.applyIntercept matches only the ExecuteExtraTool wrapper name. Attackers, including via prompt injection, can invoke a restricted deferred tool through ExecuteExtraTool to run it without the operator's configured deny or approval rules.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-151921" data-description="baarai artex before 0.7.1 contains a validation bypass vulnerability in matchone that causes asset interception block rules to fail open when written with non-canonical ip or domain spellings. rules such as ipv4-mapped ipv6, upper-case or expanded ipv6, trailing-dot or unicode idn domains never match, letting the agent reach excluded hosts via the tool-call gate, pinned dialer, and dialsocks5.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-151921" target="_blank">CVE-2026-151921</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-14 16:19:26 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-online">CRITICAL</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 9.8</p>
-                    <p>BaaRai ARTEX before 0.7.1 contains a validation bypass vulnerability in matchOne that causes asset interception block rules to fail open when written with non-canonical IP or domain spellings. Rules such as IPv4-mapped IPv6, upper-case or expanded IPv6, trailing-dot or Unicode IDN domains never match, letting the agent reach excluded hosts via the tool-call gate, pinned dialer, and DialSOCKS5.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-151920" data-description="baarai artex before 0.7.1 contains a path traversal vulnerability that allows workspace api callers to write files as root by planting a crafted archive staging journal.json. attackers can supply absolute move source paths and force archive failure so rollbackfiles renames attacker-controlled payloads to root-owned filesystem locations.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-151920" target="_blank">CVE-2026-151920</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-14 16:19:26 CDT</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-151965" data-description="pm4py before 2.7.23.17 contains a code injection vulnerability in evaluate_guard() that allows attackers to execute python code by supplying a crafted pnml model with malicious transition guards. attackers can bypass the check_guard_safety() filter using guards built from getattr() and __import__() to run commands with the privileges of a user replaying the net.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-151965" target="_blank">CVE-2026-151965</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-14 17:18:06 CDT</p>
                     <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 8.8</p>
-                    <p>BaaRai ARTEX before 0.7.1 contains a path traversal vulnerability that allows workspace API callers to write files as root by planting a crafted archive staging journal.json. Attackers can supply absolute move source paths and force archive failure so rollbackFiles renames attacker-controlled payloads to root-owned filesystem locations.</p>
+                    <p><span class="feed-label">CVSS Score:</span> 7.8</p>
+                    <p>pm4py before 2.7.23.17 contains a code injection vulnerability in evaluate_guard() that allows attackers to execute Python code by supplying a crafted PNML model with malicious transition guards. Attackers can bypass the check_guard_safety() filter using guards built from getattr() and __import__() to run commands with the privileges of a user replaying the net.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-151919" data-description="baarai artex before 0.7.1 contains a shell injection vulnerability in the rendertemplate function of server/customtool.go that allows authenticated attackers to execute shell commands. attackers can submit parameters whose values contain other parameter placeholders to the custom tool test endpoint, breaking single-quote escaping during multi-pass substitution to run commands as the artex process user.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-151919" target="_blank">CVE-2026-151919</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-14 16:19:26 CDT</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-151964" data-description="negmas before 0.19.0 contains an unsafe deserialization vulnerability in negmas.serialization.deserialize() that allows attackers to execute code by supplying a crafted negotiation scenario. attackers can set nested type keys in scenario yaml files to classes like subprocess.popen, which scenario.load() instantiates without an allowlist, running commands with the user's privileges.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-151964" target="_blank">CVE-2026-151964</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-14 17:18:06 CDT</p>
                     <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 8.8</p>
-                    <p>BaaRai ARTEX before 0.7.1 contains a shell injection vulnerability in the renderTemplate function of server/customtool.go that allows authenticated attackers to execute shell commands. Attackers can submit parameters whose values contain other parameter placeholders to the custom tool test endpoint, breaking single-quote escaping during multi-pass substitution to run commands as the ARTEX process user.</p>
+                    <p><span class="feed-label">CVSS Score:</span> 7.8</p>
+                    <p>NegMAS before 0.19.0 contains an unsafe deserialization vulnerability in negmas.serialization.deserialize() that allows attackers to execute code by supplying a crafted negotiation scenario. Attackers can set nested type keys in scenario YAML files to classes like subprocess.Popen, which Scenario.load() instantiates without an allowlist, running commands with the user's privileges.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-151918" data-description="baarai artex before 0.7.1 contains a guard bypass vulnerability that allows authenticated attackers to execute shell commands and python scripts without intercept rules by calling the /api/tools/custom/test endpoint. attackers with any valid jwt can invoke runcommandtool or runscripttool with a nil toolcontext, skipping human approval and audit logging entirely.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-151918" target="_blank">CVE-2026-151918</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-14 16:19:26 CDT</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-151933" data-description="pycel through 1.0b30 contains a code injection vulnerability in operandnode.emit() in excelformula.py that allows attackers to execute python code via backslash-terminated text operands. attackers can supply a workbook whose trailing backslash escapes the emitted literal's closing quote, bypassing restricted builtins through __subclasses__() when excelcompiler.evaluate() runs.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-151933" target="_blank">CVE-2026-151933</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-14 17:18:06 CDT</p>
                     <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 8.8</p>
-                    <p>BaaRai ARTEX before 0.7.1 contains a guard bypass vulnerability that allows authenticated attackers to execute shell commands and Python scripts without intercept rules by calling the /api/tools/custom/test endpoint. Attackers with any valid JWT can invoke runCommandTool or runScriptTool with a nil ToolContext, skipping human approval and audit logging entirely.</p>
+                    <p><span class="feed-label">CVSS Score:</span> 7.8</p>
+                    <p>pycel through 1.0b30 contains a code injection vulnerability in OperandNode.emit() in excelformula.py that allows attackers to execute Python code via backslash-terminated TEXT operands. Attackers can supply a workbook whose trailing backslash escapes the emitted literal's closing quote, bypassing restricted builtins through __subclasses__() when ExcelCompiler.evaluate() runs.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-151917" data-description="baarai artex before 0.7.1 contains an incomplete denylist in its seeded rm -rf intercept rule that allows attackers to bypass recursive deletion blocking with alternate command forms. attackers who influence agent prompts or tool params can use split flags, uppercase -r, find -delete, or shutil.rmtree to recursively delete files.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-151917" target="_blank">CVE-2026-151917</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-14 16:19:26 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 4.8</p>
-                    <p>BaaRai ARTEX before 0.7.1 contains an incomplete denylist in its seeded rm -rf intercept rule that allows attackers to bypass recursive deletion blocking with alternate command forms. Attackers who influence agent prompts or tool params can use split flags, uppercase -R, find -delete, or shutil.rmtree to recursively delete files.</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-151932" data-description="lf tools (qgis plugin) before 2.18.7 contains an eval injection vulnerability in the import photos with geotag algorithm in reamb_importphotos.py, which passes gps metadata values to eval(). attackers can supply crafted tiff or dng files with python code in gpslatitude, gpslongitude or gpsaltitude ascii tags to execute code as the qgis user during import.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-151932" target="_blank">CVE-2026-151932</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-14 17:18:06 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 7.8</p>
+                    <p>LF Tools (QGIS plugin) before 2.18.7 contains an eval injection vulnerability in the Import photos with geotag algorithm in Reamb_ImportPhotos.py, which passes GPS metadata values to eval(). Attackers can supply crafted TIFF or DNG files with Python code in GPSLatitude, GPSLongitude or GPSAltitude ASCII tags to execute code as the QGIS user during import.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-151931" data-description="osxphotos through 0.78.3 contains an argument injection vulnerability in exiftool.run_commands() that allows attackers to inject exiftool options by appending unescaped file paths to a stay_open argument stream. attackers can place files with names containing embedded newlines and options like -if with perl expressions into a photo library to execute commands as the user.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-151931" target="_blank">CVE-2026-151931</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-14 17:18:06 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 7.8</p>
+                    <p>osxphotos through 0.78.3 contains an argument injection vulnerability in ExifTool.run_commands() that allows attackers to inject exiftool options by appending unescaped file paths to a stay_open argument stream. Attackers can place files with names containing embedded newlines and options like -if with Perl expressions into a photo library to execute commands as the user.</p>
                 </div>
         
             </div>
