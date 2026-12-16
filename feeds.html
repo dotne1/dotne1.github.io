@@ -34,6 +34,56 @@
             <div class="feed-preview" id="cveFeed">
                 <div class="feed-header">Latest Vulnerabilities</div>
     
+                <div class="cve-entry" data-cve-id="CVE-2026-84996" data-description="across is a system that quickly moves tokens across chains, and @across-protocol/sdk contains shareable code and libraries for across. starting in version 4.2.0 and prior to version 4.4.13, `svmcpieventsclient.processeventfromtx` decoded any inner instruction to the svm spokepool program whose sole account was the program's `__event_authority` pda as an emitted anchor cpi event — slicing off the first 8 bytes and borsh-decoding the remainder. it never checked the 8-byte anchor cpi event discriminator (`e445a52e51cb9a1d`) that prefixes a genuine `emit_cpi!` self-invocation. because that check was missing, an attacker could forge `fundsdeposited` / `filledrelay` events without escrowing any funds. by deploying a wrapper program
+that cpis into the read-only `getunsafedepositid` instruction — passing the event authority as the sole account and appending an attacker-crafted event payload after the instruction args — the wrapper produced an inner instruction that satisfied the client's `(program + event authority)` check. the client then decoded the crafted bytes as a real deposit. any consumer of this sdk that indexes svm spokepool events (indexers, relayers) is affected. the issue is fixed in `@across-protocol/sdk` 4.4.13. the client now requires the 8-byte anchor event discriminator prefix before decoding an inner instruction as an event. no known workarounds are available. operators running affected versions should treat svm deposit/fill events as untrusted until upgraded.
+
+### references
+- fix commit: https://github.com/across-protocol/sdk/commit/2e2f9d9d1f9efdd48866bd04e27efadedc548142
+- pr: https://github.com/across-protocol/sdk/pull/1486
+- affected component: `src/arch/svm/eventsclient.ts` (`svmcpieventsclient.processeventfromtx`)
+- mainnet svm spokepool program: `dlv3nggmisaef97yckew5xkuhdh13tvgz7tydt3zearu`">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-84996" target="_blank">CVE-2026-84996</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-15 20:18:46 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
+                    <p>Across is a system that quickly moves tokens across chains, and @across-protocol/sdk contains shareable code and libraries for Across. Starting in version 4.2.0 and prior to version 4.4.13, `SvmCpiEventsClient.processEventFromTx` decoded any inner instruction to the SVM SpokePool program whose sole account was the program's `__event_authority` PDA as an emitted Anchor CPI event — slicing off the first 8 bytes and Borsh-decoding the remainder. It never checked the 8-byte Anchor CPI event discriminator (`e445a52e51cb9a1d`) that prefixes a genuine `emit_cpi!` self-invocation. Because that check was missing, an attacker could forge `FundsDeposited` / `FilledRelay` events without escrowing any funds. By deploying a wrapper program
+that CPIs into the read-only `GetUnsafeDepositId` instruction — passing the event authority as the sole account and appending an attacker-crafted event payload after the instruction args — the wrapper produced an inner instruction that satisfied the client's `(program + event authority)` check. The client then decoded the crafted bytes as a real deposit. Any consumer of this SDK that indexes SVM SpokePool events (indexers, relayers) is affected. The issue is fixed in `@across-protocol/sdk` 4.4.13. The client now requires the 8-byte Anchor event discriminator prefix before decoding an inner instruction as an event. No known workarounds are available. Operators running affected versions should treat SVM deposit/fill events as untrusted until upgraded.
+
+### References
+- Fix commit: https://github.com/across-protocol/sdk/commit/2e2f9d9d1f9efdd48866bd04e27efadedc548142
+- PR: https://github.com/across-protocol/sdk/pull/1486
+- Affected component: `src/arch/svm/eventsClient.ts` (`SvmCpiEventsClient.processEventFromTx`)
+- Mainnet SVM SpokePool program: `DLv3NggMiSaef97YCkew5xKUHDh13tVGZ7tydt3ZeAru`</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-84459" data-description="sync-in desktop is a full-featured application for file synchronization and server access. prior to 2.2.0, windows nsis installers lacked authenticode signatures, and packaged resources/app-update.yml lacked publishername, so electron's nsisupdater could not independently verify the publisher of a downloaded installer. latest.yml hashes and installers were served from the same origin; the sha512 value detected mismatches but did not provide an independent trust anchor. an attacker controlling the release origin or an accepted tls path could provide matching update metadata and installer bytes. updatemanager.checkandsetfeedurl() could also select a repository advertised by a sync-in server that the user had explicitly configured and successfully authenticated to, allowing a malicious or compromised configured server to direct the client to a local update repository with the same weakness. autoinstallonappquit could install a downloaded update on normal application exit. if accepted through the normal update flow, attacker-controlled code could execute in the desktop user's context. this issue is fixed in version 2.2.0.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-84459" target="_blank">CVE-2026-84459</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-15 20:18:46 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 7.1</p>
+                    <p>Sync-in Desktop is a full-featured application for file synchronization and server access. Prior to 2.2.0, Windows NSIS installers lacked Authenticode signatures, and packaged resources/app-update.yml lacked publisherName, so Electron's NsisUpdater could not independently verify the publisher of a downloaded installer. latest.yml hashes and installers were served from the same origin; the sha512 value detected mismatches but did not provide an independent trust anchor. An attacker controlling the release origin or an accepted TLS path could provide matching update metadata and installer bytes. UpdateManager.checkAndSetFeedUrl() could also select a repository advertised by a Sync-in server that the user had explicitly configured and successfully authenticated to, allowing a malicious or compromised configured server to direct the client to a local update repository with the same weakness. autoInstallOnAppQuit could install a downloaded update on normal application exit. If accepted through the normal update flow, attacker-controlled code could execute in the desktop user's context. This issue is fixed in version 2.2.0.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-63176" data-description="rejected reason: further research determined the issue is not a vulnerability.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-63176" target="_blank">CVE-2026-63176</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-15 20:18:46 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
+                    <p>Rejected reason: Further research determined the issue is not a vulnerability.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-129696" data-description="plaintext storage of a password in asus config manager for intune allows a local, low-privileged user on a managed endpoint to obtain the bios administrator password and modify bios settings, via the installation script that is extracted on the endpoint while the policy is being deployed. 
+refer to the '
+security update for asus config manager for intune ' section on the asus security advisory for more information.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-129696" target="_blank">CVE-2026-129696</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-15 20:18:46 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
+                    <p>Plaintext storage of a password in ASUS Config Manager for Intune allows a local, low-privileged user on a managed endpoint to obtain the BIOS administrator password and modify BIOS settings, via the installation script that is extracted on the endpoint while the policy is being deployed. 
+Refer to the '
+Security Update for ASUS Config Manager for Intune ' section on the ASUS Security Advisory for more information.</p>
+                </div>
+        
                 <div class="cve-entry" data-cve-id="CVE-2026-153331" data-description="out of bounds write in v8 in google chrome prior to 159.0.8154.107 allowed a remote attacker to execute arbitrary code inside the sandbox via a crafted html page. (chromium security severity: high)">
                     <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-153331" target="_blank">CVE-2026-153331</a></h2>
                     <p><span class="feed-label">Published:</span> 2026-12-15 18:24:01 CDT</p>
@@ -160,38 +210,6 @@
                     <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
                     <p><span class="feed-label">CVSS Score:</span> N/A</p>
                     <p>Use after free in PageInfo in Google Chrome prior to 159.0.8154.107 allowed a remote attacker leveraging social engineering to execute arbitrary code outside the sandbox via a crafted HTML page. (Chromium security severity: High)</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-153315" data-description="use after free in paint in google chrome prior to 159.0.8154.107 allowed a remote attacker to execute arbitrary code inside the sandbox via a crafted html page. (chromium security severity: critical)">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-153315" target="_blank">CVE-2026-153315</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-15 18:23:59 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
-                    <p>Use after free in Paint in Google Chrome prior to 159.0.8154.107 allowed a remote attacker to execute arbitrary code inside the sandbox via a crafted HTML page. (Chromium security severity: Critical)</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-153314" data-description="use after free in mediacapture in google chrome prior to 159.0.8154.107 allowed a remote attacker who had compromised the renderer process to execute arbitrary code outside the sandbox via a crafted html page. (chromium security severity: high)">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-153314" target="_blank">CVE-2026-153314</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-15 18:23:59 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
-                    <p>Use after free in MediaCapture in Google Chrome prior to 159.0.8154.107 allowed a remote attacker who had compromised the renderer process to execute arbitrary code outside the sandbox via a crafted HTML page. (Chromium security severity: High)</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-153313" data-description="incorrect authorization in media in google chrome prior to 159.0.8154.107 allowed a remote attacker to obtain cross-origin data via a crafted html page. (chromium security severity: high)">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-153313" target="_blank">CVE-2026-153313</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-15 18:23:58 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
-                    <p>Incorrect authorization in Media in Google Chrome prior to 159.0.8154.107 allowed a remote attacker to obtain cross-origin data via a crafted HTML page. (Chromium security severity: High)</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-153312" data-description="information leak in loader in google chrome prior to 159.0.8154.107 allowed a remote attacker to leak cross-origin data via a crafted html page. (chromium security severity: high)">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-153312" target="_blank">CVE-2026-153312</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-15 18:23:58 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
-                    <p>Information leak in Loader in Google Chrome prior to 159.0.8154.107 allowed a remote attacker to leak cross-origin data via a crafted HTML page. (Chromium security severity: High)</p>
                 </div>
         
             </div>
