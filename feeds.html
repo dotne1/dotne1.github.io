@@ -34,164 +34,444 @@
             <div class="feed-preview" id="cveFeed">
                 <div class="feed-header">Latest Vulnerabilities</div>
     
+                <div class="cve-entry" data-cve-id="CVE-2026-159039" data-description="the driver keeps the rows and the keys of a scrollable or updatable cursor in caches of its own. in the cases below it read or wrote outside those caches, freed one of them twice, or used one after it was freed. the application can crash, its memory can be changed, and a fetch can return other memory of the process as column data. some cases need a hostile server, or someone on the network who poses as the server on a connection without sslmode=verify-full. others need only a database user who can change the tables that the application reads.
+
+a forged row count for a backward scroll. with usedeclarefetch=1, the driver accepted a reply in which the cursor had moved more rows than the driver asked for. a hostile server could make sqlfetchscroll return wrong rows or other memory of the process as column data, or crash the application.
+
+a failed move to the end of a result. with usedeclarefetch=1, when the move that finds the end of a result failed, the driver continued as if it had succeeded. a hostile server could make the driver write past its row cache or free it twice. without a hostile server, a query that failed at a later row returned the last row read so far as the last row of the result.
+
+going back to the first rowset of a keyset-driven cursor. after an update or delete through the cursor was rolled back, a fetch of the first rowset could write before the start of the driver's row cache and free a value it read from there. this needs a table whose rows the driver caches only in part: one with an int4 serial or identity key, with oids, or with an inheritance child.
+
+a cursor that a rollback closed after rows were added through it. with usedeclarefetch=1, the driver could keep using a cursor that a rollback of the whole transaction had closed. a later sql_add wrote past the end of the driver's keyset, and sql_update or sql_delete changed a different row from the one the application showed.
+
+a result without data columns. when the result of a keyset-driven cursor had only the key columns that the driver adds, a fetch freed the row cache twice and aborted the application. another session can cause this by dropping all columns of a table with an inheritance child, and so can a hostile server.
+
+sqlsetpos after a change of the rowset size. when the application changed the rowset size after a fetch, sqlsetpos used the new size. sql_refresh wrote past the application's bound arrays, and sql_update and sql_delete changed rows outside the rowset.
+
+sqlbulkoperations on a read-only cursor. sql_add and sql_update_by_bookmark on a cursor that the driver had made read-only, such as one for a query that starts with with, could crash the application, or could send the insert or update before they failed.
+
+a failed reload of the rows of a keyset-driven cursor. when the driver failed to read some rows again, the cursor was left with only the rows of the failed reply. positioned operations then acted on rows other than the ones the application had been shown, and a later fetch could read past the driver's keyset and crash the application. a database user who can insert a row that makes an expression of the query fail could cause this.
+
+this is fixed in psqlodbc 18.00.0010.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-159039" target="_blank">CVE-2026-159039</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-24 09:18:08 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 8.1</p>
+                    <p>The driver keeps the rows and the keys of a scrollable or updatable cursor in caches of its own. In the cases below it read or wrote outside those caches, freed one of them twice, or used one after it was freed. The application can crash, its memory can be changed, and a fetch can return other memory of the process as column data. Some cases need a hostile server, or someone on the network who poses as the server on a connection without sslmode=verify-full. Others need only a database user who can change the tables that the application reads.
+
+A forged row count for a backward scroll. With UseDeclareFetch=1, the driver accepted a reply in which the cursor had moved more rows than the driver asked for. A hostile server could make SQLFetchScroll return wrong rows or other memory of the process as column data, or crash the application.
+
+A failed move to the end of a result. With UseDeclareFetch=1, when the move that finds the end of a result failed, the driver continued as if it had succeeded. A hostile server could make the driver write past its row cache or free it twice. Without a hostile server, a query that failed at a later row returned the last row read so far as the last row of the result.
+
+Going back to the first rowset of a keyset-driven cursor. After an update or delete through the cursor was rolled back, a fetch of the first rowset could write before the start of the driver's row cache and free a value it read from there. This needs a table whose rows the driver caches only in part: one with an int4 serial or identity key, with OIDs, or with an inheritance child.
+
+A cursor that a rollback closed after rows were added through it. With UseDeclareFetch=1, the driver could keep using a cursor that a rollback of the whole transaction had closed. A later SQL_ADD wrote past the end of the driver's keyset, and SQL_UPDATE or SQL_DELETE changed a different row from the one the application showed.
+
+A result without data columns. When the result of a keyset-driven cursor had only the key columns that the driver adds, a fetch freed the row cache twice and aborted the application. Another session can cause this by dropping all columns of a table with an inheritance child, and so can a hostile server.
+
+SQLSetPos after a change of the rowset size. When the application changed the rowset size after a fetch, SQLSetPos used the new size. SQL_REFRESH wrote past the application's bound arrays, and SQL_UPDATE and SQL_DELETE changed rows outside the rowset.
+
+SQLBulkOperations on a read-only cursor. SQL_ADD and SQL_UPDATE_BY_BOOKMARK on a cursor that the driver had made read-only, such as one for a query that starts with WITH, could crash the application, or could send the INSERT or UPDATE before they failed.
+
+A failed reload of the rows of a keyset-driven cursor. When the driver failed to read some rows again, the cursor was left with only the rows of the failed reply. Positioned operations then acted on rows other than the ones the application had been shown, and a later fetch could read past the driver's keyset and crash the application. A database user who can insert a row that makes an expression of the query fail could cause this.
+
+This is fixed in psqlODBC 18.00.0010.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-159038" data-description="an application may use one connection from several threads, each with its own statement handle. in the cases below the driver did not lock the data that the threads share. two threads could free the same memory, or one could read memory that the other had freed, so the application could crash or have its memory changed. in two cases rows were lost while every call and the commit reported success. these cases need a driver manager that does not serialize the calls on a connection, such as unixodbc without threading=2.
+
+another thread's rollback state. a call that does not send a query, such as sqlgetdata on a row already fetched, took the rollback state of the statement another thread was executing. when the call failed, it could roll back the other thread's transaction while that thread's calls and its commit returned success, or send its rollback while the other thread was using the connection.
+
+diagnostics after a lost connection. after the connection was lost, sqlcancel and other statement functions replaced a statement's diagnostics without the statement's lock, and two threads could free the same message. a server or a network peer that closes the connection could cause this in an application that calls sqlcancel from another thread.
+
+the cached column list of a table. with parse=1, the driver replaced its cached column list for a table while statements on other threads read it. a statement on another thread could then write past the memory it had allocated for its columns. the owner of such a table could cause this by adding columns to it.
+
+settings that the server reports. a statement was scanned for parameter markers while another thread's query could receive a new value of a reported setting, which freed the memory being read. a view or function that changes such a setting could cause this.
+
+closing cursors at the end of a transaction. a commit or rollback closes the cursors of every statement of the connection, while the thread that owns a statement could be closing the same cursor. both threads then freed the cursor's name, which could fail the commit and crash the application.
+
+the connection's error message. a statement's diagnostics copied the connection's error message while another thread freed it. sqlgetdiagrec could return text from another use of that memory, such as the sql of another thread's statement.
+
+a parameter array interleaved with another thread's statement. with autocommit off, sqlexecute released the connection while its savepoint stayed in use. a statement on another thread could run between two rows of a parameter array. when it failed, its rollback removed the rows inserted so far, although sqlexecute reported every row as inserted and the commit succeeded.
+
+the table name kept for select @@identity. two threads that inserted at the same time could free the same memory twice.
+
+the xa library for msdtc (windows). pgxalib searched its table of resource managers without the lock that guards it, and could read freed memory or crash the msdtc process. xa_close could also free the entry of a resource manager while a call on another thread was using it.
+
+this is fixed in psqlodbc 18.00.0010.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-159038" target="_blank">CVE-2026-159038</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-24 09:18:08 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 7.5</p>
+                    <p>An application may use one connection from several threads, each with its own statement handle. In the cases below the driver did not lock the data that the threads share. Two threads could free the same memory, or one could read memory that the other had freed, so the application could crash or have its memory changed. In two cases rows were lost while every call and the commit reported success. These cases need a driver manager that does not serialize the calls on a connection, such as unixODBC without Threading=2.
+
+Another thread's rollback state. A call that does not send a query, such as SQLGetData on a row already fetched, took the rollback state of the statement another thread was executing. When the call failed, it could roll back the other thread's transaction while that thread's calls and its commit returned success, or send its rollback while the other thread was using the connection.
+
+Diagnostics after a lost connection. After the connection was lost, SQLCancel and other statement functions replaced a statement's diagnostics without the statement's lock, and two threads could free the same message. A server or a network peer that closes the connection could cause this in an application that calls SQLCancel from another thread.
+
+The cached column list of a table. With Parse=1, the driver replaced its cached column list for a table while statements on other threads read it. A statement on another thread could then write past the memory it had allocated for its columns. The owner of such a table could cause this by adding columns to it.
+
+Settings that the server reports. A statement was scanned for parameter markers while another thread's query could receive a new value of a reported setting, which freed the memory being read. A view or function that changes such a setting could cause this.
+
+Closing cursors at the end of a transaction. A commit or rollback closes the cursors of every statement of the connection, while the thread that owns a statement could be closing the same cursor. Both threads then freed the cursor's name, which could fail the commit and crash the application.
+
+The connection's error message. A statement's diagnostics copied the connection's error message while another thread freed it. SQLGetDiagRec could return text from another use of that memory, such as the SQL of another thread's statement.
+
+A parameter array interleaved with another thread's statement. With autocommit off, SQLExecute released the connection while its savepoint stayed in use. A statement on another thread could run between two rows of a parameter array. When it failed, its rollback removed the rows inserted so far, although SQLExecute reported every row as inserted and the commit succeeded.
+
+The table name kept for SELECT @@IDENTITY. Two threads that inserted at the same time could free the same memory twice.
+
+The XA library for MSDTC (Windows). pgxalib searched its table of resource managers without the lock that guards it, and could read freed memory or crash the MSDTC process. xa_close could also free the entry of a resource manager while a call on another thread was using it.
+
+This is fixed in psqlODBC 18.00.0010.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-159037" data-description="an application that binds a result column as sql_c_default sizes its buffer from the type the driver described for the column. in the cases below the driver wrote a wider type into that buffer, or read a wider type from it. the bytes written past the buffer come from the type and the value of the column. the owner of a table, view or function that the application reads chooses them. so does a hostile server. the application can crash, and its memory can be changed. the check that 18.00.0007 added for cve-2026-136512 did not cover these cases.
+
+a column that became wider after it was bound. the check added in 18.00.0007 compared a column only with the last description of the statement's current result. an application could run its query again, move to the next result with sqlmoreresults, or fetch rows by bookmark with sqlbulkoperations, and not bind the column again. if the table's owner had changed the column's type, the wider value was written past the buffer. sqlgetdata with sql_c_default was affected in the same way.
+
+a procedure call with an output parameter. a call such as {? = call f()} stored its result row into the column bindings left on the statement handle from an earlier query, as soon as it was executed. a function that returns a wider type than the bound column wrote past the buffer, and the function's owner chose the bytes.
+
+a constant in the select list, and columns described before execution. on an updatable static or keyset-driven cursor, or with parse=1, the driver could describe a string constant in the select list, or a table column, with a type other than the one the server returned. after the table's owner added or changed a column in another session, the fetch stored the other column's value into the buffer sized for the described type.
+
+old lengths for a changed column (since 18.00.0007). after the owner of a table changed the types of two or more of its columns in another session, the driver reported the new type with the old type's lengths for some of them. an application that sized its buffer from that length had the fetched value written past it.
+
+bit(n) columns. the driver described a bit(5) column as sql_bit while it fetched it as a string. an application that bound such a column as an array of one-byte values had each row's string written past the array. the owner of a table could cause this by changing a column's type.
+
+sqlsetpos and sqlbulkoperations read past the buffer. sqlsetpos with sql_update and sqlbulkoperations with sql_add read a column bound as sql_c_default as a different c type from the one the fetch stores into it. this happened for a money column and for a column whose type the table's owner changed in another session. they sent the bytes after the buffer to the server, where the owner could read them back from the table.
+
+null dates in a row array. with the null date option (ab=0x8), the driver fetched a null date into a column-wise bound array. it found each row's element from bufferlength, not from the element size. a null in the second or a later row wrote zeros past the array or over another row. any user who can store a null date in a table the application reads could cause this.
+
+null timestamps as sql_c_default. with the same option, a null in a timestamp column bound as sql_c_default cleared only the date fields of the structure. the time fields kept the bytes the buffer held before, such as the values of an earlier row. this case does not write past the buffer.
+
+sqlspecialcolumns. with sql_best_rowid, two result columns that odbc defines as smallint were returned as 4-byte integers. an application that bound them as sql_c_default to sqlsmallint variables had 2 bytes written past each variable. a hostile server could write more.
+
+this is fixed in psqlodbc 18.00.0010.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-159037" target="_blank">CVE-2026-159037</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-24 09:18:07 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 7.5</p>
+                    <p>An application that binds a result column as SQL_C_DEFAULT sizes its buffer from the type the driver described for the column. In the cases below the driver wrote a wider type into that buffer, or read a wider type from it. The bytes written past the buffer come from the type and the value of the column. The owner of a table, view or function that the application reads chooses them. So does a hostile server. The application can crash, and its memory can be changed. The check that 18.00.0007 added for CVE-2026-136512 did not cover these cases.
+
+A column that became wider after it was bound. The check added in 18.00.0007 compared a column only with the last description of the statement's current result. An application could run its query again, move to the next result with SQLMoreResults, or fetch rows by bookmark with SQLBulkOperations, and not bind the column again. If the table's owner had changed the column's type, the wider value was written past the buffer. SQLGetData with SQL_C_DEFAULT was affected in the same way.
+
+A procedure call with an output parameter. A call such as {? = call f()} stored its result row into the column bindings left on the statement handle from an earlier query, as soon as it was executed. A function that returns a wider type than the bound column wrote past the buffer, and the function's owner chose the bytes.
+
+A constant in the select list, and columns described before execution. On an updatable static or keyset-driven cursor, or with Parse=1, the driver could describe a string constant in the select list, or a table column, with a type other than the one the server returned. After the table's owner added or changed a column in another session, the fetch stored the other column's value into the buffer sized for the described type.
+
+Old lengths for a changed column (since 18.00.0007). After the owner of a table changed the types of two or more of its columns in another session, the driver reported the new type with the old type's lengths for some of them. An application that sized its buffer from that length had the fetched value written past it.
+
+bit(n) columns. The driver described a bit(5) column as SQL_BIT while it fetched it as a string. An application that bound such a column as an array of one-byte values had each row's string written past the array. The owner of a table could cause this by changing a column's type.
+
+SQLSetPos and SQLBulkOperations read past the buffer. SQLSetPos with SQL_UPDATE and SQLBulkOperations with SQL_ADD read a column bound as SQL_C_DEFAULT as a different C type from the one the fetch stores into it. This happened for a money column and for a column whose type the table's owner changed in another session. They sent the bytes after the buffer to the server, where the owner could read them back from the table.
+
+NULL dates in a row array. With the NULL date option (AB=0x8), the driver fetched a NULL date into a column-wise bound array. It found each row's element from BufferLength, not from the element size. A NULL in the second or a later row wrote zeros past the array or over another row. Any user who can store a NULL date in a table the application reads could cause this.
+
+NULL timestamps as SQL_C_DEFAULT. With the same option, a NULL in a timestamp column bound as SQL_C_DEFAULT cleared only the date fields of the structure. The time fields kept the bytes the buffer held before, such as the values of an earlier row. This case does not write past the buffer.
+
+SQLSpecialColumns. With SQL_BEST_ROWID, two result columns that ODBC defines as Smallint were returned as 4-byte integers. An application that bound them as SQL_C_DEFAULT to SQLSMALLINT variables had 2 bytes written past each variable. A hostile server could write more.
+
+This is fixed in psqlODBC 18.00.0010.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-159036" data-description="these cases affect windows. the first group concerns two things: connections enlisted in an msdtc distributed transaction, and the xa library pgxalib that msdtc loads. the second concerns the driver's log files.
+
+work committed after the distributed transaction was aborted. when a distributed transaction was aborted before it was prepared, for example by an msdtc timeout, the driver put the enlisted connection back into autocommit mode. the statements that the application then executed for the aborted transaction succeeded and were committed one by one, while the statements before the abort were rolled back. another database user who can lock a table that the application reads in the transaction could choose when this happened.
+
+recovery reads memory of the msdtc service. pgxalib accepted a prepared transaction whose name has an empty part before the - as one of its own. when msdtc resolved it, pgxalib sent uninitialized bytes of the stack of the msdtc service to the server and could write past the end of a stack buffer. a hostile server could send such names, and an ordinary database role can prepare a transaction with such a name.
+
+recovery fails for every transaction. pgxalib read the names of all prepared transactions of the cluster, and one name that the server could not convert to the client encoding failed the whole recovery. for almost any failed connection, pgxalib also reported an empty list of prepared transactions. in both cases the transactions left in doubt stayed prepared on the server and kept their locks. any role that can connect to a database of the cluster could cause the first, and a role that holds all connection slots could cause the second.
+
+a log file owned by an impersonated client. in a service that makes odbc calls while it impersonates its clients, a log file was created with a client as its owner when that client's request was the first to write to the log. that client could then read the statements, and with debug the fetched values, that the driver logged for every other client of the service. this needs debug or commlog switched on and a log folder in which clients can create files.
+
+a log file that another user holds an oplock on. the call that opens such a log file waited for as long as that user kept the oplock, so the application hung at its first log line, and with msdtclog the msdtc service stopped resolving transactions through pgxalib. this needs logging switched on and a log folder in which other users can create files.
+
+this is fixed in psqlodbc 18.00.0010.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-159036" target="_blank">CVE-2026-159036</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-24 09:18:07 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 7.0</p>
+                    <p>These cases affect Windows. The first group concerns two things: connections enlisted in an MSDTC distributed transaction, and the XA library pgxalib that MSDTC loads. The second concerns the driver's log files.
+
+Work committed after the distributed transaction was aborted. When a distributed transaction was aborted before it was prepared, for example by an MSDTC timeout, the driver put the enlisted connection back into autocommit mode. The statements that the application then executed for the aborted transaction succeeded and were committed one by one, while the statements before the abort were rolled back. Another database user who can lock a table that the application reads in the transaction could choose when this happened.
+
+Recovery reads memory of the MSDTC service. pgxalib accepted a prepared transaction whose name has an empty part before the - as one of its own. When MSDTC resolved it, pgxalib sent uninitialized bytes of the stack of the MSDTC service to the server and could write past the end of a stack buffer. A hostile server could send such names, and an ordinary database role can prepare a transaction with such a name.
+
+Recovery fails for every transaction. pgxalib read the names of all prepared transactions of the cluster, and one name that the server could not convert to the client encoding failed the whole recovery. For almost any failed connection, pgxalib also reported an empty list of prepared transactions. In both cases the transactions left in doubt stayed prepared on the server and kept their locks. Any role that can connect to a database of the cluster could cause the first, and a role that holds all connection slots could cause the second.
+
+A log file owned by an impersonated client. In a service that makes ODBC calls while it impersonates its clients, a log file was created with a client as its owner when that client's request was the first to write to the log. That client could then read the statements, and with Debug the fetched values, that the driver logged for every other client of the service. This needs Debug or CommLog switched on and a log folder in which clients can create files.
+
+A log file that another user holds an oplock on. The call that opens such a log file waited for as long as that user kept the oplock, so the application hung at its first log line, and with MsdtcLog the MSDTC service stopped resolving transactions through pgxalib. This needs logging switched on and a log folder in which other users can create files.
+
+This is fixed in psqlODBC 18.00.0010.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-159035" data-description="in the cases below a very long or an unexpected input crashed the application, made it hang, filled the disk that holds the debug log, or made the driver read or write outside a buffer. several cases need a value of 1 gib or more, or a hostile server, or someone on the network who poses as the server on a connection without sslmode=verify-full.
+
+search patterns of 1 gib or more. sqltables, sqlcolumns, sqlcolumnprivileges, sqlprocedures, sqlprocedurecolumns and sqltableprivileges overflowed a heap buffer for some pattern lengths from 1 gib up, and ignored the pattern for others, so that they listed every object.
+
+wide parameters of 1 gib or more. on a connection whose client encoding is not utf-8, the unicode driver wrote zero bytes outside its copy of a sql_c_wchar parameter for some lengths from about 1 gib up, and crashed the application.
+
+text of 2 gib from a hostile server. with lfconversion=1, the unicode driver crashed when it read a text value that converts to 2^31 or more utf-16 code units. a postgresql server cannot store such a value.
+
+calls that hang. sqlstatisticsw with some table names longer than 32767 bytes reported success without a result, and a following sqlnumresultcols, sqldescribecol or sqlcolattribute did not return and used a full cpu core.
+
+many notices. the client cpu time for a statement grew with the square of the number of notices it raised: 40000 notices of 1000 bytes took over 10 seconds.
+
+the size of the debug log. with debug=1, the log grew with the square of the length of a long value read in pieces, or of a long diagnostic message. one 500,000-byte value read in 4 kb pieces wrote about 247 mb of log. a user who can store a long value or raise a long notice could fill the file system that holds the log.
+
+memory after a buffer in the debug log. with debug=1, the log held the bytes that follow an application buffer without a terminator.
+
+a lost connection in sqlforeignkeys. against a server that reports a version before 8.1, sqlforeignkeys crashed when the connection was lost while it looked up a key column name with a non-ascii character.
+
+a failed column followed by a truncated one. a fetch of a row in which one bound column fails to convert and a later one is truncated returned sql_success_with_info. the buffer of the failed column kept the value of the previous row, or uninitialized memory.
+
+message text that is not valid utf-8 (linux). in a single-byte locale, the unicode driver crashed in sqlgetdiagfieldw when the buffer was null. it also left a message text or a column name that filled the buffer without a terminator.
+
+a parameter name of length 0. sqlsetdescfield with sql_desc_name and a bufferlength of 0 read the buffer up to the next zero byte and sent those bytes to the server as the parameter name.
+
+this is fixed in psqlodbc 18.00.0010.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-159035" target="_blank">CVE-2026-159035</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-24 09:18:07 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 6.4</p>
+                    <p>In the cases below a very long or an unexpected input crashed the application, made it hang, filled the disk that holds the debug log, or made the driver read or write outside a buffer. Several cases need a value of 1 GiB or more, or a hostile server, or someone on the network who poses as the server on a connection without sslmode=verify-full.
+
+Search patterns of 1 GiB or more. SQLTables, SQLColumns, SQLColumnPrivileges, SQLProcedures, SQLProcedureColumns and SQLTablePrivileges overflowed a heap buffer for some pattern lengths from 1 GiB up, and ignored the pattern for others, so that they listed every object.
+
+Wide parameters of 1 GiB or more. On a connection whose client encoding is not UTF-8, the Unicode driver wrote zero bytes outside its copy of a SQL_C_WCHAR parameter for some lengths from about 1 GiB up, and crashed the application.
+
+Text of 2 GiB from a hostile server. With LFConversion=1, the Unicode driver crashed when it read a text value that converts to 2^31 or more UTF-16 code units. A PostgreSQL server cannot store such a value.
+
+Calls that hang. SQLStatisticsW with some table names longer than 32767 bytes reported success without a result, and a following SQLNumResultCols, SQLDescribeCol or SQLColAttribute did not return and used a full CPU core.
+
+Many notices. The client CPU time for a statement grew with the square of the number of notices it raised: 40000 notices of 1000 bytes took over 10 seconds.
+
+The size of the debug log. With Debug=1, the log grew with the square of the length of a long value read in pieces, or of a long diagnostic message. One 500,000-byte value read in 4 KB pieces wrote about 247 MB of log. A user who can store a long value or raise a long notice could fill the file system that holds the log.
+
+Memory after a buffer in the debug log. With Debug=1, the log held the bytes that follow an application buffer without a terminator.
+
+A lost connection in SQLForeignKeys. Against a server that reports a version before 8.1, SQLForeignKeys crashed when the connection was lost while it looked up a key column name with a non-ASCII character.
+
+A failed column followed by a truncated one. A fetch of a row in which one bound column fails to convert and a later one is truncated returned SQL_SUCCESS_WITH_INFO. The buffer of the failed column kept the value of the previous row, or uninitialized memory.
+
+Message text that is not valid UTF-8 (Linux). In a single-byte locale, the Unicode driver crashed in SQLGetDiagFieldW when the buffer was null. It also left a message text or a column name that filled the buffer without a terminator.
+
+A parameter name of length 0. SQLSetDescField with SQL_DESC_NAME and a BufferLength of 0 read the buffer up to the next zero byte and sent those bytes to the server as the parameter name.
+
+This is fixed in psqlODBC 18.00.0010.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-159034" data-description="in the cases below a row referred to a large object other than the one the application sent, or a large object was read in place of a column's value, while every call reported success. in an application that serves several users, one user's document could be stored in another user's row or returned to another user.
+
+a 4-byte binary value stored as the oid of an existing large object. a binary parameter for an lo column was sent as bytea, and the server read a value of 4 bytes as the oid of an existing large object. the new row then referred to that large object, which could be another user's document. this happened in two ways. after the application dropped or changed the parameters of a prepared statement, for example with sqlfreestmt(sql_reset_params), a sql_longvarbinary value was sent this way. with useserversideprepare=1, the default, the first execution of a prepared statement sent a sql_binary or sql_varbinary value this way.
+
+sql_null_data for a large object sent as hexadecimal text. when the application sent sql_null_data with sqlputdata for such a parameter, the row got the large object of an earlier execution on the same statement handle, or of an earlier row of the same parameter array. a user of an application that shares one statement handle between users could then read the previous user's document.
+
+large objects of two statements on one connection. in autocommit mode the driver kept a large-object descriptor across calls. but the descriptor belongs to a transaction, and the transaction belongs to the connection. when another statement ended that transaction, the data of a later piece went into, or came from, another large object. an application that transfers large objects in pieces for several users over one connection could mix their documents.
+
+a type named lo in another user's schema. the driver took the first type named lo in the catalog, from any schema, including the temporary schema of another session, where any database user can create one. such a type could make the driver store the oid of a new large object in place of text, or read a large object in place of a column's value, with the application's privileges.
+
+a large-object column with oid 0 and without an indicator. a fetch reported success and left the application's buffer unchanged. with a server that reports a version before 8.1, sqlforeignkeys then sent bytes of its own uninitialized buffer in its next query, so a hostile server, or someone on the network who poses as the server on a connection without sslmode=verify-full, could read bytes of the application's stack. this has happened since 08.04.0200.
+
+this is fixed in psqlodbc 18.00.0010.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-159034" target="_blank">CVE-2026-159034</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-24 09:18:07 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 6.8</p>
+                    <p>In the cases below a row referred to a large object other than the one the application sent, or a large object was read in place of a column's value, while every call reported success. In an application that serves several users, one user's document could be stored in another user's row or returned to another user.
+
+A 4-byte binary value stored as the OID of an existing large object. A binary parameter for an lo column was sent as bytea, and the server read a value of 4 bytes as the OID of an existing large object. The new row then referred to that large object, which could be another user's document. This happened in two ways. After the application dropped or changed the parameters of a prepared statement, for example with SQLFreeStmt(SQL_RESET_PARAMS), a SQL_LONGVARBINARY value was sent this way. With UseServerSidePrepare=1, the default, the first execution of a prepared statement sent a SQL_BINARY or SQL_VARBINARY value this way.
+
+SQL_NULL_DATA for a large object sent as hexadecimal text. When the application sent SQL_NULL_DATA with SQLPutData for such a parameter, the row got the large object of an earlier execution on the same statement handle, or of an earlier row of the same parameter array. A user of an application that shares one statement handle between users could then read the previous user's document.
+
+Large objects of two statements on one connection. In autocommit mode the driver kept a large-object descriptor across calls. But the descriptor belongs to a transaction, and the transaction belongs to the connection. When another statement ended that transaction, the data of a later piece went into, or came from, another large object. An application that transfers large objects in pieces for several users over one connection could mix their documents.
+
+A type named lo in another user's schema. The driver took the first type named lo in the catalog, from any schema, including the temporary schema of another session, where any database user can create one. Such a type could make the driver store the OID of a new large object in place of text, or read a large object in place of a column's value, with the application's privileges.
+
+A large-object column with OID 0 and without an indicator. A fetch reported success and left the application's buffer unchanged. With a server that reports a version before 8.1, SQLForeignKeys then sent bytes of its own uninitialized buffer in its next query, so a hostile server, or someone on the network who poses as the server on a connection without sslmode=verify-full, could read bytes of the application's stack. This has happened since 08.04.0200.
+
+This is fixed in psqlODBC 18.00.0010.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-159033" data-description="in the cases below the driver dropped or cut a connection setting without an error, or wrote a secret into its debug log. a connection that was meant to verify the server could be made without tls, so that someone on the network who poses as the server can ask for the password in clear text. a connection could also go to a host that an end user chose.
+
+the tls mode of a libpq service. for a connection without sslmode, the driver passed sslmode=disable to libpq. libpq uses that value in place of the sslmode of a service and of pgsslmode. a service with sslmode=verify-full, named as pqopt={service=name}, connected without tls and without an error. on windows, the connections that msdtc opens for a connection enlisted in a distributed transaction were made without tls in the same way.
+
+a data source name in braces. with dsn={name} the driver searched for a data source whose name includes the braces and did not find one. it connected without any of the data source's settings, such as sslmode=verify-full, and without an error.
+
+blanks around a keyword. a setting written with a blank before or after its keyword, as in dsn=prod; sslmode=verify-full, was dropped without an error.
+
+%00 in a percent-encoded value. the driver decoded %00 to a nul byte and kept only the part of the value before it. in an application that puts an end user's text into pqopt before its own libpq options, such as channel_binding=require, the end user could remove those options.
+
+settings longer than 255 bytes. the driver cut off the end of a server name, port, database, user name or data source name that was too long, and connected with the part it kept. an application may build the server name from an end user's text and a suffix of its own. when the text was long enough, the driver cut the suffix off. the connection then went to a host the end user chose, with the application's password.
+
+passwords in the debug log (since 18.00.0007). with debug logging on, the code that masks a logged connection string ended a value in braces at the first } byte, even when that byte was inside a multibyte character, and logged the rest. a password could appear in the log this way.
+
+secrets in pqopt in the debug log. with debug logging on, a password in pqopt was logged in clear text when pqopt was percent-encoded without braces or held a postgresql:// uri. the fix for cve-2026-138405 in 18.00.0008 did not cover these forms.
+
+this is fixed in psqlodbc 18.00.0010.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-159033" target="_blank">CVE-2026-159033</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-24 09:18:07 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 6.8</p>
+                    <p>In the cases below the driver dropped or cut a connection setting without an error, or wrote a secret into its debug log. A connection that was meant to verify the server could be made without TLS, so that someone on the network who poses as the server can ask for the password in clear text. A connection could also go to a host that an end user chose.
+
+The TLS mode of a libpq service. For a connection without SSLmode, the driver passed sslmode=disable to libpq. libpq uses that value in place of the sslmode of a service and of PGSSLMODE. A service with sslmode=verify-full, named as pqopt={service=name}, connected without TLS and without an error. On Windows, the connections that MSDTC opens for a connection enlisted in a distributed transaction were made without TLS in the same way.
+
+A data source name in braces. With DSN={name} the driver searched for a data source whose name includes the braces and did not find one. It connected without any of the data source's settings, such as SSLmode=verify-full, and without an error.
+
+Blanks around a keyword. A setting written with a blank before or after its keyword, as in DSN=prod; SSLmode=verify-full, was dropped without an error.
+
+%00 in a percent-encoded value. The driver decoded %00 to a NUL byte and kept only the part of the value before it. In an application that puts an end user's text into pqopt before its own libpq options, such as channel_binding=require, the end user could remove those options.
+
+Settings longer than 255 bytes. The driver cut off the end of a server name, port, database, user name or data source name that was too long, and connected with the part it kept. An application may build the server name from an end user's text and a suffix of its own. When the text was long enough, the driver cut the suffix off. The connection then went to a host the end user chose, with the application's password.
+
+Passwords in the debug log (since 18.00.0007). With debug logging on, the code that masks a logged connection string ended a value in braces at the first } byte, even when that byte was inside a multibyte character, and logged the rest. A password could appear in the log this way.
+
+Secrets in pqopt in the debug log. With debug logging on, a password in pqopt was logged in clear text when pqopt was percent-encoded without braces or held a postgresql:// URI. The fix for CVE-2026-138405 in 18.00.0008 did not cover these forms.
+
+This is fixed in psqlODBC 18.00.0010.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-159032" data-description="sqlsetpos and sqlbulkoperations update or delete the row that the application shows at a given position in its rowset. in the cases below they changed or deleted another row and returned success, or kept a change that the call had reported as failed. the other row can belong to another user, and it can be a row that the cursor's query does not select.
+
+the driver finds a row by its ctid alone unless the table has oids or an int4 serial or identity column. several of the cases need vacuum to have given the ctid of a deleted or aborted row version to a new row.
+
+a second write to a row deleted through the cursor. a deleted row keeps its place in the rowset. a second update or delete of it changed or deleted the row that had taken its ctid.
+
+sqlsetpos after a failed fetch. a fetch that failed while it read the rows had already moved the cursor to the new rowset. the application still showed the rows of the previous rowset. when it then called sqlsetpos with the row number of one of those rows, the call changed the row with that number in the new rowset. another database user who can change a value in the table, so that the fetch fails, could cause this.
+
+rollbacks in a cursor with usedeclarefetch=1. after a rollback to a savepoint, or a failed transaction that followed a committed one, the cursor could show a row with the ctid of an old row version. a later positioned update or delete of that row changed or deleted another row.
+
+a column indicator bound apart from the length. sqlsetpos and sqlbulkoperations read only the length. for a column whose indicator held sql_null_data they wrote what the column's buffer held, such as the value of a row fetched earlier, in place of null. an application that writes back a rowset could put another row's value into a row whose column was null.
+
+a positioned statement that changes several rows. when the cursor reads a view whose ctid column is the same for several rows, such as a view over a partitioned table, a positioned update or delete changed all of them. the call failed, but the change stayed and was committed. a user who deleted their own row through such a view also deleted other users' rows.
+
+other statements in the transaction of a positioned operation. in autocommit mode, a statement on another statement handle could join the transaction that sqlsetpos or sqlbulkoperations had begun. it was rolled back with that transaction although it had returned success. after sqlbulkoperations failed because a bookmark column was missing, autocommit stayed off, and later statements were not committed.
+
+a crash at rollback after sqlmoreresults. after sqlsetpos changed a row of one result of a batch and sqlmoreresults moved to the next result, a rollback in the same transaction crashed the application.
+
+this is fixed in psqlodbc 18.00.0010.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-159032" target="_blank">CVE-2026-159032</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-24 09:18:06 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 4.8</p>
+                    <p>SQLSetPos and SQLBulkOperations update or delete the row that the application shows at a given position in its rowset. In the cases below they changed or deleted another row and returned success, or kept a change that the call had reported as failed. The other row can belong to another user, and it can be a row that the cursor's query does not select.
+
+The driver finds a row by its ctid alone unless the table has OIDs or an int4 serial or identity column. Several of the cases need VACUUM to have given the ctid of a deleted or aborted row version to a new row.
+
+A second write to a row deleted through the cursor. A deleted row keeps its place in the rowset. A second update or delete of it changed or deleted the row that had taken its ctid.
+
+SQLSetPos after a failed fetch. A fetch that failed while it read the rows had already moved the cursor to the new rowset. The application still showed the rows of the previous rowset. When it then called SQLSetPos with the row number of one of those rows, the call changed the row with that number in the new rowset. Another database user who can change a value in the table, so that the fetch fails, could cause this.
+
+Rollbacks in a cursor with UseDeclareFetch=1. After a rollback to a savepoint, or a failed transaction that followed a committed one, the cursor could show a row with the ctid of an old row version. A later positioned update or delete of that row changed or deleted another row.
+
+A column indicator bound apart from the length. SQLSetPos and SQLBulkOperations read only the length. For a column whose indicator held SQL_NULL_DATA they wrote what the column's buffer held, such as the value of a row fetched earlier, in place of NULL. An application that writes back a rowset could put another row's value into a row whose column was NULL.
+
+A positioned statement that changes several rows. When the cursor reads a view whose ctid column is the same for several rows, such as a view over a partitioned table, a positioned update or delete changed all of them. The call failed, but the change stayed and was committed. A user who deleted their own row through such a view also deleted other users' rows.
+
+Other statements in the transaction of a positioned operation. In autocommit mode, a statement on another statement handle could join the transaction that SQLSetPos or SQLBulkOperations had begun. It was rolled back with that transaction although it had returned success. After SQLBulkOperations failed because a bookmark column was missing, autocommit stayed off, and later statements were not committed.
+
+A crash at rollback after SQLMoreResults. After SQLSetPos changed a row of one result of a batch and SQLMoreResults moved to the next result, a rollback in the same transaction crashed the application.
+
+This is fixed in psqlODBC 18.00.0010.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-157950" data-description="a flaw was found in the model context protocol (mcp) server implementation within the quarkus mcp extension. the issue occurs because transient notification connections use predictable sequential identifiers and lack proper ownership validation. an authenticated attacker can exploit this to intercept, modify, or terminate notification streams belonging to other users.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-157950" target="_blank">CVE-2026-157950</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-24 09:18:06 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 8.8</p>
+                    <p>A flaw was found in the Model Context Protocol (MCP) server implementation within the Quarkus MCP extension. The issue occurs because transient notification connections use predictable sequential identifiers and lack proper ownership validation. An authenticated attacker can exploit this to intercept, modify, or terminate notification streams belonging to other users.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-155451" data-description="netskope is notified about the broken object level authorization (bola) issue on netskope private access (npa) enrollment endpoint in which jwt claims are not validated properly for the requested user. a successful exploit can potentially result in providing access to the npa user certificates for a user in the tenant and may result in the establishment of new npa tunnels. the issue impact npa version before r143">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-155451" target="_blank">CVE-2026-155451</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-24 09:18:06 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
+                    <p>Netskope is notified about the Broken Object Level Authorization (BOLA) issue on Netskope Private Access (NPA) enrollment endpoint in which JWT claims are not validated properly for the requested user. A successful exploit can potentially result in providing access to the NPA user certificates for a user in the tenant and may result in the establishment of new NPA tunnels. The issue impact NPA version before R143</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-152239" data-description="dell system update, versions prior to 2.3.0.2, contains an improper neutralization of special elements used in an os command vulnerability. a high privileged attacker with remote access could potentially exploit this vulnerability to execute arbitrary commands.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-152239" target="_blank">CVE-2026-152239</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-24 09:18:05 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 7.6</p>
+                    <p>Dell System Update, versions prior to 2.3.0.2, contains an Improper Neutralization of Special Elements used in an OS Command vulnerability. A high privileged attacker with remote access could potentially exploit this vulnerability to execute arbitrary commands.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-143923" data-description="dell unisphere for powermax contains an sql injection vulnerability in the system database backup rest api. an authenticated remote attacker could potentially exploit this vulnerability by supplying a crafted backup name, leading to execution of arbitrary sql commands against the unisphere database and, through the database server, execution of arbitrary operating system commands.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-143923" target="_blank">CVE-2026-143923</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-24 09:18:05 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 8.8</p>
+                    <p>Dell Unisphere for PowerMax contains an SQL injection vulnerability in the system database backup REST API. An authenticated remote attacker could potentially exploit this vulnerability by supplying a crafted backup name, leading to execution of arbitrary SQL commands against the Unisphere database and, through the database server, execution of arbitrary operating system commands.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-143922" data-description="dell unisphere for powermax contains a path traversal vulnerability in the performance database backup restore functionality. a high-privileged remote attacker with the storage administrator role could potentially exploit this vulnerability by uploading a crafted archive and restoring it, leading to arbitrary file write on the unisphere server, which could result in arbitrary code execution with the privileges of the unisphere service account.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-143922" target="_blank">CVE-2026-143922</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-24 09:18:05 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 7.2</p>
+                    <p>Dell Unisphere for PowerMax contains a path traversal vulnerability in the performance database backup restore functionality. A high-privileged remote attacker with the Storage Administrator role could potentially exploit this vulnerability by uploading a crafted archive and restoring it, leading to arbitrary file write on the Unisphere server, which could result in arbitrary code execution with the privileges of the Unisphere service account.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-128946" data-description="dell system update, versions prior to 2.3.0.2, contains a heap-based buffer overflow vulnerability. an unauthenticated attacker with remote access could potentially exploit this vulnerability to execute arbitrary code.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-128946" target="_blank">CVE-2026-128946</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-24 09:18:05 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 7.7</p>
+                    <p>Dell System Update, versions prior to 2.3.0.2, contains a Heap-based Buffer Overflow vulnerability. An unauthenticated attacker with remote access could potentially exploit this vulnerability to execute arbitrary code.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-128940" data-description="dell system update, versions prior to 2.3.0.2, contains an integer overflow or wraparound vulnerability. an unauthenticated attacker with remote access could potentially exploit this vulnerability to execute arbitrary code.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-128940" target="_blank">CVE-2026-128940</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-24 09:18:05 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 8.1</p>
+                    <p>Dell System Update, versions prior to 2.3.0.2, contains an Integer Overflow or Wraparound vulnerability. An unauthenticated attacker with remote access could potentially exploit this vulnerability to execute arbitrary code.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-128937" data-description="dell system update, versions prior to 2.3.0.2, contains a heap-based buffer overflow vulnerability. a low privileged attacker with local access could potentially exploit this vulnerability to execute arbitrary code.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-128937" target="_blank">CVE-2026-128937</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-24 09:18:04 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 6.5</p>
+                    <p>Dell System Update, versions prior to 2.3.0.2, contains a Heap-based Buffer Overflow vulnerability. A low privileged attacker with local access could potentially exploit this vulnerability to execute arbitrary code.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-128932" data-description="dell system update, versions prior to 2.3.0.2, contains an incorrect permission assignment for critical resource vulnerability. an unauthenticated attacker with local access could potentially exploit this vulnerability to escalate privileges.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-128932" target="_blank">CVE-2026-128932</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-24 09:18:04 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 8.0</p>
+                    <p>Dell System Update, versions prior to 2.3.0.2, contains an Incorrect Permission Assignment for Critical Resource vulnerability. An unauthenticated attacker with local access could potentially exploit this vulnerability to escalate privileges.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-128930" data-description="dell system update, versions prior to 2.3.0.2, contains an improper verification of cryptographic signature vulnerability. an unauthenticated attacker with remote access could potentially exploit this vulnerability to execute arbitrary code.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-128930" target="_blank">CVE-2026-128930</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-24 09:18:04 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 8.1</p>
+                    <p>Dell System Update, versions prior to 2.3.0.2, contains an Improper Verification of Cryptographic Signature vulnerability. An unauthenticated attacker with remote access could potentially exploit this vulnerability to execute arbitrary code.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-111512" data-description="dell openmanage ansible modules  version prior to 11.0.0, contains an insertion of sensitive information into log file vulnerability . the module logs the invocation attributes dictionary, including the plaintext password, to the ansible controller's syslog/journald on every create/modify operation; a separate code path can also echo the plaintext password into the task result if the ome api's error response reflects submitted fields. a local attacker able to read the controller's logs can recover a working ome account password.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-111512" target="_blank">CVE-2026-111512</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-24 09:18:03 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> 5.5</p>
+                    <p>Dell OpenManage Ansible Modules  version prior to 11.0.0, contains an Insertion of Sensitive Information into Log File vulnerability . The module logs the invocation attributes dictionary, including the plaintext password, to the Ansible controller's syslog/journald on every create/modify operation; a separate code path can also echo the plaintext password into the task result if the OME API's error response reflects submitted fields. A local attacker able to read the controller's logs can recover a working OME account password.</p>
+                </div>
+        
                 <div class="cve-entry" data-cve-id="CVE-2026-159460" data-description="sqlite 3.54.0 before 3.55.0 contains a null pointer dereference in diskusederror() in ext/misc/diskused.c, used by the diskused() sql function in the sqlite3 shell. attackers able to execute sql in the shell can set a low pragma hard_heap_limit and call diskused() on long table names to crash the process.">
                     <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-159460" target="_blank">CVE-2026-159460</a></h2>
                     <p><span class="feed-label">Published:</span> 2026-12-24 08:19:44 CDT</p>
                     <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
                     <p><span class="feed-label">CVSS Score:</span> 5.5</p>
                     <p>SQLite 3.54.0 before 3.55.0 contains a NULL pointer dereference in diskusedError() in ext/misc/diskused.c, used by the diskused() SQL function in the sqlite3 shell. Attackers able to execute SQL in the shell can set a low PRAGMA hard_heap_limit and call diskused() on long table names to crash the process.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-159459" data-description="sqlite before 3.55.0 contains a heap buffer over-read in expertbestindex() because expertconnect() binds every expert virtual table to the first table in the advisor's list. attackers can supply a crafted database whose schema contains a create virtual table using expert statement, which makes .expert index acol[] out of range, reading heap memory or crashing the shell.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-159459" target="_blank">CVE-2026-159459</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-24 08:19:44 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 6.1</p>
-                    <p>SQLite before 3.55.0 contains a heap buffer over-read in expertBestIndex() because expertConnect() binds every expert virtual table to the first table in the advisor's list. Attackers can supply a crafted database whose schema contains a CREATE VIRTUAL TABLE USING expert statement, which makes .expert index aCol[] out of range, reading heap memory or crashing the shell.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-159458" data-description="sqlite before 3.55.0 built with fts5 contains a heap buffer overflow vulnerability in sqlite3fts5hashwrite() in ext/fts5/fts5_hash.c that allows a one-byte write past the entry allocation. attackers able to execute sql can create a contentless fts5 table with 16385 columns via writable_schema and insert rows to corrupt heap memory or crash the process.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-159458" target="_blank">CVE-2026-159458</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-24 08:19:44 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 6.1</p>
-                    <p>SQLite before 3.55.0 built with FTS5 contains a heap buffer overflow vulnerability in sqlite3Fts5HashWrite() in ext/fts5/fts5_hash.c that allows a one-byte write past the entry allocation. Attackers able to execute SQL can create a contentless FTS5 table with 16385 columns via writable_schema and insert rows to corrupt heap memory or crash the process.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-159457" data-description="sqlite 3.40.0 before 3.55.0 built with the kvvfs key-value vfs contains a heap buffer underwrite in kvvfsreaddb() in src/os_kv.c. attackers who can write malformed kvvfs page records, such as odd-length hex records, can trigger zero-filling before the page buffer to corrupt heap memory and crash the process.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-159457" target="_blank">CVE-2026-159457</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-24 08:19:43 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 6.1</p>
-                    <p>SQLite 3.40.0 before 3.55.0 built with the kvvfs key-value VFS contains a heap buffer underwrite in kvvfsReadDb() in src/os_kv.c. Attackers who can write malformed kvvfs page records, such as odd-length hex records, can trigger zero-filling before the page buffer to corrupt heap memory and crash the process.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-159456" data-description="sqlite before 3.55.0 built with sqlite_enable_rbu contains an integer underflow in rbuediterrmsg() that causes a heap buffer over-read on short sqlite_constraint error messages. attackers supplying a crafted rbu update database with a trigger raising a one-character error can make sqlite3rbu_close() read heap memory or crash the application.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-159456" target="_blank">CVE-2026-159456</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-24 08:19:43 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 6.1</p>
-                    <p>SQLite before 3.55.0 built with SQLITE_ENABLE_RBU contains an integer underflow in rbuEditErrmsg() that causes a heap buffer over-read on short SQLITE_CONSTRAINT error messages. Attackers supplying a crafted RBU update database with a trigger raising a one-character error can make sqlite3rbu_close() read heap memory or crash the application.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-159455" data-description="sqlite before 3.55.0 contains a use-after-free vulnerability in the zipfile virtual table extension that allows attackers to read freed heap memory by renaming archive entries with update or replace. attackers who can execute sql on a connection with a zipfile table can issue such an update while a select cursor is open, causing zipfilenext() to access freed memory and crash the host process.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-159455" target="_blank">CVE-2026-159455</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-24 08:19:43 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 4.4</p>
-                    <p>SQLite before 3.55.0 contains a use-after-free vulnerability in the zipfile virtual table extension that allows attackers to read freed heap memory by renaming archive entries with UPDATE OR REPLACE. Attackers who can execute SQL on a connection with a zipfile table can issue such an UPDATE while a SELECT cursor is open, causing zipfileNext() to access freed memory and crash the host process.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-159454" data-description="sqlite 3.40.0 before 3.55.0 contains a null pointer dereference in recoverpageisused() that allows attackers to cause crashes by supplying crafted database files. attackers can embed page_is_used() calls in sqlite_schema sql, such as create table as select or default clauses, to crash the shell or applications running recovery.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-159454" target="_blank">CVE-2026-159454</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-24 08:19:43 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 5.5</p>
-                    <p>SQLite 3.40.0 before 3.55.0 contains a NULL pointer dereference in recoverPageIsUsed() that allows attackers to cause crashes by supplying crafted database files. Attackers can embed page_is_used() calls in sqlite_schema SQL, such as CREATE TABLE AS SELECT or DEFAULT clauses, to crash the shell or applications running recovery.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-159453" data-description="sqlite before 3.55.0 contains a null pointer dereference vulnerability in pager_delsuper() that allows attackers executing sql statements to crash the host process via a failed multi-database commit. attackers can trigger a write error, such as exceeding the file size limit on an attached database, causing temp pager rollback to pass a null journal name to strcmp().">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-159453" target="_blank">CVE-2026-159453</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-24 08:19:43 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 4.7</p>
-                    <p>SQLite before 3.55.0 contains a NULL pointer dereference vulnerability in pager_delsuper() that allows attackers executing SQL statements to crash the host process via a failed multi-database commit. Attackers can trigger a write error, such as exceeding the file size limit on an attached database, causing TEMP pager rollback to pass a NULL journal name to strcmp().</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-159452" data-description="sqlite before 3.55.0 built with fts5 contains a heap buffer overflow vulnerability in fts5poslistfiltercallback() that allows attackers to corrupt heap memory via position lists containing incomplete varints. attackers can supply a crafted database with a malformed fts5 index or write fts5 shadow tables, then issue a column-filtered match query to corrupt memory and potentially execute code.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-159452" target="_blank">CVE-2026-159452</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-24 08:19:42 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 7.8</p>
-                    <p>SQLite before 3.55.0 built with FTS5 contains a heap buffer overflow vulnerability in fts5PoslistFilterCallback() that allows attackers to corrupt heap memory via position lists containing incomplete varints. Attackers can supply a crafted database with a malformed FTS5 index or write FTS5 shadow tables, then issue a column-filtered MATCH query to corrupt memory and potentially execute code.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-159451" data-description="sqlite 3.31.0 before 3.55.0 contains an uncontrolled recursion vulnerability in sqlite3exprcodegeneratedcolumn() that allows attackers to exhaust the call stack via chained generated columns. attackers can supply a database file or sql defining long chains of dependent virtual generated columns and a trigger, causing the next update to crash the host process.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-159451" target="_blank">CVE-2026-159451</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-24 08:19:42 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 5.5</p>
-                    <p>SQLite 3.31.0 before 3.55.0 contains an uncontrolled recursion vulnerability in sqlite3ExprCodeGeneratedColumn() that allows attackers to exhaust the call stack via chained generated columns. Attackers can supply a database file or SQL defining long chains of dependent VIRTUAL generated columns and a trigger, causing the next UPDATE to crash the host process.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-159450" data-description="sqlite before 3.55.0 built with sqlite_enable_sorter_references contains a heap buffer over-read vulnerability because selectinnerloop() raises the sorter keyinfo nallfield without enlarging its allocation. attackers able to execute sql can create without rowid tables with composite primary keys and run order by queries to read heap memory and crash the process.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-159450" target="_blank">CVE-2026-159450</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-24 08:19:42 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 6.1</p>
-                    <p>SQLite before 3.55.0 built with SQLITE_ENABLE_SORTER_REFERENCES contains a heap buffer over-read vulnerability because selectInnerLoop() raises the sorter KeyInfo nAllField without enlarging its allocation. Attackers able to execute SQL can create WITHOUT ROWID tables with composite primary keys and run ORDER BY queries to read heap memory and crash the process.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-159449" data-description="sqlite 3.40.0 before 3.55.0 contains an integer overflow vulnerability in kvvfsdecode() in the key-value vfs (src/os_kv.c) that allows attackers to bypass length checks with overlong zero-run encodings. attackers can supply a crafted kvvfs database page or hot journal record whose base-26 run of 'a' digits overflows, passing a negative length to memset() and crashing the process on open or attach.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-159449" target="_blank">CVE-2026-159449</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-24 08:19:42 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 5.5</p>
-                    <p>SQLite 3.40.0 before 3.55.0 contains an integer overflow vulnerability in kvvfsDecode() in the key-value VFS (src/os_kv.c) that allows attackers to bypass length checks with overlong zero-run encodings. Attackers can supply a crafted kvvfs database page or hot journal record whose base-26 run of 'a' digits overflows, passing a negative length to memset() and crashing the process on open or attach.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-159448" data-description="sqlite before 3.55.0 contains a null pointer dereference vulnerability in ieee754func_from_blob() and ieee754func() because sqlite3_value_blob() results are not checked for null. attackers able to execute sql can lower pragma hard_heap_limit and pass zeroblob(8) to ieee754_from_blob() or ieee754() to crash the host process.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-159448" target="_blank">CVE-2026-159448</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-24 08:19:42 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 5.5</p>
-                    <p>SQLite before 3.55.0 contains a NULL pointer dereference vulnerability in ieee754func_from_blob() and ieee754func() because sqlite3_value_blob() results are not checked for NULL. Attackers able to execute SQL can lower PRAGMA hard_heap_limit and pass zeroblob(8) to ieee754_from_blob() or ieee754() to crash the host process.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-159447" data-description="sqlite before 3.55.0 contains an uncontrolled recursion vulnerability in re_subcompile_string() and re_subcompile_re() in the regexp extension, allowing stack exhaustion via deeply nested groups. attackers who control a regexp pattern can supply tens of thousands of nested parentheses within the default length limit to crash the host process.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-159447" target="_blank">CVE-2026-159447</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-24 08:19:41 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 5.5</p>
-                    <p>SQLite before 3.55.0 contains an uncontrolled recursion vulnerability in re_subcompile_string() and re_subcompile_re() in the REGEXP extension, allowing stack exhaustion via deeply nested groups. Attackers who control a REGEXP pattern can supply tens of thousands of nested parentheses within the default length limit to crash the host process.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-159446" data-description="sqlite 3.46.0 before 3.55.0 contains a heap buffer over-read vulnerability in intcksavekey() of the incremental integrity-check extension used by sqlite3_intck and .intck. attackers can supply a database with a without rowid table having a composite primary key and secondary index to read past the sort-direction string and crash the process.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-159446" target="_blank">CVE-2026-159446</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-24 08:19:41 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 4.4</p>
-                    <p>SQLite 3.46.0 before 3.55.0 contains a heap buffer over-read vulnerability in intckSaveKey() of the incremental integrity-check extension used by sqlite3_intck and .intck. Attackers can supply a database with a WITHOUT ROWID table having a composite primary key and secondary index to read past the sort-direction string and crash the process.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-159445" data-description="sqlite before 3.55.0 contains a null pointer dereference vulnerability in decimal_new() in the decimal extension that allows attackers to crash the process by passing an unexpanded zeroblob. attackers able to execute sql can lower pragma hard_heap_limit and pass zeroblob(8) to decimal() to trigger an invalid read and crash the host process.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-159445" target="_blank">CVE-2026-159445</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-24 08:19:41 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 5.5</p>
-                    <p>SQLite before 3.55.0 contains a NULL pointer dereference vulnerability in decimal_new() in the decimal extension that allows attackers to crash the process by passing an unexpanded zeroblob. Attackers able to execute SQL can lower PRAGMA hard_heap_limit and pass zeroblob(8) to decimal() to trigger an invalid read and crash the host process.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-159444" data-description="platypush before 1.4.2 contains a stored cross-site scripting vulnerability that allows unauthenticated attackers to inject script by embedding html in track artist and title metadata rendered with v-html in music notifications. attackers controlling stream metadata or an unauthenticated mpd instance can run script in the owner's panel and call /execute with shell.exec to run host commands.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-159444" target="_blank">CVE-2026-159444</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-24 08:19:41 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 8.8</p>
-                    <p>Platypush before 1.4.2 contains a stored cross-site scripting vulnerability that allows unauthenticated attackers to inject script by embedding HTML in track artist and title metadata rendered with v-html in Music notifications. Attackers controlling stream metadata or an unauthenticated MPD instance can run script in the owner's panel and call /execute with shell.exec to run host commands.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-159443" data-description="facilemanager before 6.0.11 contains an sql injection vulnerability that allows unauthenticated attackers to inject sql through post parameter names in admin-servers.php client registration. attackers can use the default account key with addserial and update_from_client to read password hashes and ssh private keys via buildconf.php and activate unapproved servers.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-159443" target="_blank">CVE-2026-159443</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-24 08:19:41 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-online">CRITICAL</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 10.0</p>
-                    <p>facileManager before 6.0.11 contains an sql injection vulnerability that allows unauthenticated attackers to inject SQL through POST parameter names in admin-servers.php client registration. Attackers can use the default account key with addserial and update_from_client to read password hashes and SSH private keys via buildconf.php and activate unapproved servers.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-159442" data-description="esmira-web before 3.7.6 contains a missing authorization vulnerability in the getfullstudy admin endpoint that skips read, write or reward permission checks on the requested study. any authenticated account can supply another study's study_id to read its full configuration and language configurations, including its access keys.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-159442" target="_blank">CVE-2026-159442</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-24 08:19:40 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 4.3</p>
-                    <p>ESMira-web before 3.7.6 contains a missing authorization vulnerability in the GetFullStudy admin endpoint that skips read, write or reward permission checks on the requested study. Any authenticated account can supply another study's study_id to read its full configuration and language configurations, including its access keys.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-159441" data-description="esmira-web before 3.7.4 contains a path traversal vulnerability that allows unauthenticated attackers to read json files by supplying an unsanitized lang get parameter or cookie to studies.php. attackers who can list any study can set lang to a traversal sequence targeting another study's .config file to obtain private study configurations and access keys.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-159441" target="_blank">CVE-2026-159441</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-24 08:19:40 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 5.3</p>
-                    <p>ESMira-web before 3.7.4 contains a path traversal vulnerability that allows unauthenticated attackers to read JSON files by supplying an unsanitized lang GET parameter or cookie to studies.php. Attackers who can list any study can set lang to a traversal sequence targeting another study's .config file to obtain private study configurations and access keys.</p>
                 </div>
         
             </div>
