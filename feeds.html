@@ -34,232 +34,1156 @@
             <div class="feed-preview" id="cveFeed">
                 <div class="feed-header">Latest Vulnerabilities</div>
     
-                <div class="cve-entry" data-cve-id="CVE-2026-161496" data-description="the xwiki blog application allows creating and managing blogs in xwiki. it is not bundled with xwiki standard by default and must be installed manually; only instances where it is installed are affected.
+                <div class="cve-entry" data-cve-id="CVE-2026-161619" data-description="in the linux kernel, the following vulnerability has been resolved:
 
+gpiolib: acpi: hold gpio_device reference in acpi_dev_gpio_irq_wake_get_by()
 
+acpi_dev_gpio_irq_wake_get_by() obtains a descriptor from
+__acpi_find_gpio() without holding gpio_devices_srcu or acquiring a
+reference to desc->gdev.  because acpi_get_gpiod() releases its
+gpio_device reference before returning, a concurrent gpio controller
+unbind can free gdev and gdev->descs before gpiod_to_irq() and the
+subsequent descriptor configuration helpers run.
 
-the page blog.blogpostsmigration displays the references of blog posts without proper escaping. a user with edit right can create a blog post whose page name contains code, which is executed with the rights of the author of blog.blogpostsmigration, generally an administrator, when an administrator views that page. this allows executing arbitrary code on the server.
-
-
-
-the vulnerability has been patched in blog application 9.15.10. the patch from commit 54db62616d1c2faf6d3f0261b3338afe53de66f8 can also be applied manually to the page blog.blogpostsmigration.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-161496" target="_blank">CVE-2026-161496</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-29 05:17:31 CDT</p>
+expose gpio_devices_srcu internally within gpiolib, guard the
+__acpi_find_gpio() lookup with gpio_devices_srcu, and acquire a scoped
+gpio_device reference via gpio_device_get() before leaving the srcu
+read-side critical section.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-161619" target="_blank">CVE-2026-161619</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-29 06:19:34 CDT</p>
                     <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
                     <p><span class="feed-label">CVSS Score:</span> N/A</p>
-                    <p>The XWiki Blog Application allows creating and managing blogs in XWiki. It is not bundled with XWiki Standard by default and must be installed manually; only instances where it is installed are affected.
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
 
+gpiolib: acpi: Hold gpio_device reference in acpi_dev_gpio_irq_wake_get_by()
 
+acpi_dev_gpio_irq_wake_get_by() obtains a descriptor from
+__acpi_find_gpio() without holding gpio_devices_srcu or acquiring a
+reference to desc->gdev.  Because acpi_get_gpiod() releases its
+gpio_device reference before returning, a concurrent GPIO controller
+unbind can free gdev and gdev->descs before gpiod_to_irq() and the
+subsequent descriptor configuration helpers run.
 
-The page Blog.BlogPostsMigration displays the references of blog posts without proper escaping. A user with edit right can create a blog post whose page name contains code, which is executed with the rights of the author of Blog.BlogPostsMigration, generally an administrator, when an administrator views that page. This allows executing arbitrary code on the server.
-
-
-
-The vulnerability has been patched in Blog Application 9.15.10. The patch from commit 54db62616d1c2faf6d3f0261b3338afe53de66f8 can also be applied manually to the page Blog.BlogPostsMigration.</p>
+Expose gpio_devices_srcu internally within gpiolib, guard the
+__acpi_find_gpio() lookup with gpio_devices_srcu, and acquire a scoped
+gpio_device reference via gpio_device_get() before leaving the SRCU
+read-side critical section.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-161494" data-description="the xwiki openid connect extension provides various tools to use the oauth2 and openid connect protocols in xwiki. it is not bundled with xwiki standard by default and must be installed manually; only instances where token authentication is enabled are affected.
+                <div class="cve-entry" data-cve-id="CVE-2026-161618" data-description="in the linux kernel, the following vulnerability has been resolved:
 
+net: skbuff: limit folio refcount when rearranging skb frags
 
+various networking features take additional references to frag pages
+that are still referenced elsewhere when rearranging skb frags, for
+example software gso segmentation, tcp receive coalescing of clones, sack
+shifting and mtu probing. this is an effective way for multiplying folio
+references held by an skb, allowing for exceeding folio refcount limits.
 
-an access token is not properly bound to the user it was created for. a user with an account who can create a token can use this to be authenticated as superadmin, and then execute arbitrary code on the server.
+this is not specific to large pagecache folios, but with them it is a
+lot easier to reach the refcount limit, as page table mappings can cheaply
+create many references.
 
+let's use skb_frag_try_ref() and skb_frags_try_ref() in skb_segment(),
+skb_try_coalesce(), skb_shift() and tcp_clone_payload(). all of these can
+already fail, and their callers handle that.
 
-
-the vulnerability has been patched in openid connect 2.26.0. there is no known workaround other than upgrading.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-161494" target="_blank">CVE-2026-161494</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-29 05:17:31 CDT</p>
+skb_split() can still add one reference when splitting a frag. but each
+split also allocates a new skb that is charged to the socket, reaching
+the refcount limit that way would require a lot of socket memory, and the
+references go away once the data was acked, so it's not that relevant in
+practice. making skb_split() fail is more involved, so let's leave it alone
+for now.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-161618" target="_blank">CVE-2026-161618</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-29 06:19:34 CDT</p>
                     <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
                     <p><span class="feed-label">CVSS Score:</span> N/A</p>
-                    <p>The XWiki OpenID Connect extension provides various tools to use the OAuth2 and OpenID Connect protocols in XWiki. It is not bundled with XWiki Standard by default and must be installed manually; only instances where token authentication is enabled are affected.
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
 
+net: skbuff: limit folio refcount when rearranging skb frags
 
+Various networking features take additional references to frag pages
+that are still referenced elsewhere when rearranging skb frags, for
+example software GSO segmentation, TCP receive coalescing of clones, SACK
+shifting and MTU probing. This is an effective way for multiplying folio
+references held by an skb, allowing for exceeding folio refcount limits.
 
-An access token is not properly bound to the user it was created for. A user with an account who can create a token can use this to be authenticated as superadmin, and then execute arbitrary code on the server.
+This is not specific to large pagecache folios, but with them it is a
+lot easier to reach the refcount limit, as page table mappings can cheaply
+create many references.
 
+Let's use skb_frag_try_ref() and skb_frags_try_ref() in skb_segment(),
+skb_try_coalesce(), skb_shift() and tcp_clone_payload(). All of these can
+already fail, and their callers handle that.
 
-
-The vulnerability has been patched in OpenID Connect 2.26.0. There is no known workaround other than upgrading.</p>
+skb_split() can still add one reference when splitting a frag. But each
+split also allocates a new skb that is charged to the socket, reaching
+the refcount limit that way would require a lot of socket memory, and the
+references go away once the data was acked, so it's not that relevant in
+practice. Making skb_split() fail is more involved, so let's leave it alone
+for now.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-160358" data-description="joomla extension - phoca.cz - open redirect in the wishlist watchdog task in phoca cart extension 4.0.12-4.0.13, 5.0.1-5.2.4, 6.0.0-6.2.2 - the setwatchdog task of the wishlist controller redirected to the decoded return request value without validating that it is an internal url. attackers can use crafted links to redirect visitors to arbitrary external sites. the issue is fixed in version 6.2.3.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-160358" target="_blank">CVE-2026-160358</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-29 05:17:30 CDT</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-161617" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+sched_ext: don't enable a task twice when it migrates during fork
+
+a cgroup.procs write can migrate a new task between cgroup_post_fork()
+and scx_post_fork(), while it is still in scx_task_init. if the new
+cgroup belongs to another scheduler, scx_rehome_task() sets the task
+ready there and, on the ext class, enables it. scx_post_fork() then does
+the same again, so ops.enable() runs twice, or the state check warns
+about ready -> ready.
+
+leave such a task at init in scx_rehome_task() and let scx_post_fork()
+finish it under the rq lock, as the previous patch made it do.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-161617" target="_blank">CVE-2026-161617</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-29 06:19:33 CDT</p>
                     <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
                     <p><span class="feed-label">CVSS Score:</span> N/A</p>
-                    <p>Joomla Extension - phoca.cz - Open redirect in the wishlist watchdog task in Phoca Cart extension 4.0.12-4.0.13, 5.0.1-5.2.4, 6.0.0-6.2.2 - The setwatchdog task of the wishlist controller redirected to the decoded return request value without validating that it is an internal URL. Attackers can use crafted links to redirect visitors to arbitrary external sites. The issue is fixed in version 6.2.3.</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+sched_ext: Don't enable a task twice when it migrates during fork
+
+A cgroup.procs write can migrate a new task between cgroup_post_fork()
+and scx_post_fork(), while it is still in SCX_TASK_INIT. If the new
+cgroup belongs to another scheduler, scx_rehome_task() sets the task
+READY there and, on the ext class, enables it. scx_post_fork() then does
+the same again, so ops.enable() runs twice, or the state check warns
+about READY -> READY.
+
+Leave such a task at INIT in scx_rehome_task() and let scx_post_fork()
+finish it under the rq lock, as the previous patch made it do.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-161483" data-description="xwiki platform is a generic wiki platform. a vulnerability allows an attacker with edit right to perform a remote code execution through ckeditor.contentsheet: script macros that the attacker adds to a page are executed with the rights of the user who opens that page with this sheet, instead of being refused because their author doesn't have script right. the attack requires a user with privileges, such as an administrator, to access a crafted url, but the request can be made through an image link, for example in a comment.
+                <div class="cve-entry" data-cve-id="CVE-2026-161616" data-description="in the linux kernel, the following vulnerability has been resolved:
 
+kprobes: fix reuse_unused_kprobe() and unoptimization when disarmed
 
+when an unused optprobe aggregator is queued on unoptimizing_list and a
+new kprobe is registered at the same address, reuse_unused_kprobe()
+unconditionally clears kprobe_flag_disabled and calls optimize_kprobe().
+this causes several corner-case bugs:
 
-the root cause is in wysiwygeditorscriptservice#toannotatedxhtml and exists since xwiki 2.6-rc-1. the attack vector through ckeditor.contentsheet is more recent, but the attack can also be performed by directly loading the wysiwyg editor in different ways.
+1. if kprobes_all_disarmed is true, optimize_kprobe() returns early while
+   leaving the aggregator on unoptimizing_list with kprobe_flag_disabled
+   cleared. do_unoptimize_kprobes() then checks only kprobe_disabled()
+   and leaves an armed breakpoint in kernel text that is never disarmed
+   on subsequent unregistration.
+2. if the new probe has kprobe_flag_disabled set, the aggregator is
+   still enabled with a live jump.
+3. if kprobe_optready() is false, kprobe_flag_disabled is cleared before
+   returning -einval.
+4. if the new probe has a post_handler or optimize_kprobe() cannot
+   resume optimization, the aggregator remains on unoptimizing_list with
+   a live jump.
 
-
-
-the vulnerability has been patched in xwiki 16.10.18, 17.10.10, 18.4.2 and 18.5.0-rc-1. there is no known workaround for this vulnerability besides upgrading.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-161483" target="_blank">CVE-2026-161483</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-29 04:18:49 CDT</p>
+pass the new probe to reuse_unused_kprobe() so it respects
+kprobes_all_disarmed, kprobe_flag_disabled, post_handler, and
+kprobe_optready(), falling back to a disarmed or normal breakpoint with
+cooling when optimization cannot be resumed. also check
+kprobes_all_disarmed (excluding trampoline kprobes) when disarming in
+do_unoptimize_kprobes() and unoptimize_kprobe(), and avoid disarming the
+breakpoint twice in __disarm_kprobe().">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-161616" target="_blank">CVE-2026-161616</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-29 06:19:33 CDT</p>
                     <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
                     <p><span class="feed-label">CVSS Score:</span> N/A</p>
-                    <p>XWiki Platform is a generic wiki platform. A vulnerability allows an attacker with edit right to perform a remote code execution through CKEditor.ContentSheet: script macros that the attacker adds to a page are executed with the rights of the user who opens that page with this sheet, instead of being refused because their author doesn't have script right. The attack requires a user with privileges, such as an administrator, to access a crafted URL, but the request can be made through an image link, for example in a comment.
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
 
+kprobes: Fix reuse_unused_kprobe() and unoptimization when disarmed
 
+When an unused optprobe aggregator is queued on unoptimizing_list and a
+new kprobe is registered at the same address, reuse_unused_kprobe()
+unconditionally clears KPROBE_FLAG_DISABLED and calls optimize_kprobe().
+This causes several corner-case bugs:
 
-The root cause is in WysiwygEditorScriptService#toAnnotatedXHTML and exists since XWiki 2.6-rc-1. The attack vector through CKEditor.ContentSheet is more recent, but the attack can also be performed by directly loading the WYSIWYG editor in different ways.
+1. If kprobes_all_disarmed is true, optimize_kprobe() returns early while
+   leaving the aggregator on unoptimizing_list with KPROBE_FLAG_DISABLED
+   cleared. do_unoptimize_kprobes() then checks only kprobe_disabled()
+   and leaves an armed breakpoint in kernel text that is never disarmed
+   on subsequent unregistration.
+2. If the new probe has KPROBE_FLAG_DISABLED set, the aggregator is
+   still enabled with a live jump.
+3. If kprobe_optready() is false, KPROBE_FLAG_DISABLED is cleared before
+   returning -EINVAL.
+4. If the new probe has a post_handler or optimize_kprobe() cannot
+   resume optimization, the aggregator remains on unoptimizing_list with
+   a live jump.
 
-
-
-The vulnerability has been patched in XWiki 16.10.18, 17.10.10, 18.4.2 and 18.5.0-rc-1. There is no known workaround for this vulnerability besides upgrading.</p>
+Pass the new probe to reuse_unused_kprobe() so it respects
+kprobes_all_disarmed, KPROBE_FLAG_DISABLED, post_handler, and
+kprobe_optready(), falling back to a disarmed or normal breakpoint with
+cooling when optimization cannot be resumed. Also check
+kprobes_all_disarmed (excluding trampoline kprobes) when disarming in
+do_unoptimize_kprobes() and unoptimize_kprobe(), and avoid disarming the
+breakpoint twice in __disarm_kprobe().</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-161138" data-description="httpx2 accepts the charset declared in a response when decoding it as text. in versions before 2.18.4, an untrusted server can declare charset=punycode and select a decoder whose cpu cost grows quadratically with the input size. response.text, iter_text() and aiter_text() are affected unless the application explicitly sets response.encoding. a 1 mib response body that occupied about 1 kib on the wire took 11.5 seconds of cpu time to decode.
+                <div class="cve-entry" data-cve-id="CVE-2026-161615" data-description="in the linux kernel, the following vulnerability has been resolved:
 
-decoding runs synchronously, so a response can occupy a worker for seconds or block unrelated tasks on the same async event loop. network read timeouts do not bound this work.
+can: gw: reject frame format changes in uid updates
 
-version 2.18.4 falls back to default_encoding when a server declares punycode or idna. applications on earlier versions can set response.encoding to a trusted text encoding before reading the response as text.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-161138" target="_blank">CVE-2026-161138</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-29 04:18:49 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 5.9</p>
-                    <p>HTTPX2 accepts the charset declared in a response when decoding it as text. In versions before 2.18.4, an untrusted server can declare charset=punycode and select a decoder whose CPU cost grows quadratically with the input size. Response.text, iter_text() and aiter_text() are affected unless the application explicitly sets response.encoding. A 1 MiB response body that occupied about 1 KiB on the wire took 11.5 seconds of CPU time to decode.
+uid updates replace only the modification rules of an existing gateway
+job. the job keeps its original flags and hop limit, while cgw_parse_attr()
+selects modification functions using the flags supplied with the update.
+a request that changes cgw_flags_can_fd can therefore install can fd data
+operations on a classical can job.
 
-Decoding runs synchronously, so a response can occupy a worker for seconds or block unrelated tasks on the same async event loop. Network read timeouts do not bound this work.
-
-Version 2.18.4 falls back to default_encoding when a server declares punycode or idna. Applications on earlier versions can set response.encoding to a trusted text encoding before reading the response as text.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-161067" data-description="httpx2 before 2.17.0 passed the full request url to python's http.cookiejar. an attacker-controlled or compromised http server can make client or asyncclient allocate excessive memory or spend several seconds of cpu time processing cookies. applications can suffer event loop stalls, worker starvation, or process termination from memory exhaustion.
-
-for every cookie without a path attribute, the jar stored a separate copy of the request directory, so a response with many set-cookie headers on a long request path retained memory proportional to the number of cookies multiplied by the directory length. this variant requires redirect following or an attacker-supplied request url.
-
-the jar also escaped the request path once for every stored cookie path when building a cookie header. a response that stores cookies at many distinct paths and returns a long location header triggers this cost even when redirects are not followed, so default clients are affected. network timeouts do not bound this synchronous work.
-
-version 2.17.0 bounds the request path exposed to the cookie jar.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-161067" target="_blank">CVE-2026-161067</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-29 04:18:48 CDT</p>
+as in cgw_remove_job(), require both the flags and the hop limit to match
+when updating a job by uid. changes to either setting are ineffective
+because the job keeps its original settings.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-161615" target="_blank">CVE-2026-161615</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-29 06:19:33 CDT</p>
                     <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
                     <p><span class="feed-label">CVSS Score:</span> N/A</p>
-                    <p>HTTPX2 before 2.17.0 passed the full request URL to Python's http.cookiejar. An attacker-controlled or compromised HTTP server can make Client or AsyncClient allocate excessive memory or spend several seconds of CPU time processing cookies. Applications can suffer event loop stalls, worker starvation, or process termination from memory exhaustion.
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
 
-For every cookie without a Path attribute, the jar stored a separate copy of the request directory, so a response with many Set-Cookie headers on a long request path retained memory proportional to the number of cookies multiplied by the directory length. This variant requires redirect following or an attacker-supplied request URL.
+can: gw: reject frame format changes in UID updates
 
-The jar also escaped the request path once for every stored cookie path when building a Cookie header. A response that stores cookies at many distinct paths and returns a long Location header triggers this cost even when redirects are not followed, so default clients are affected. Network timeouts do not bound this synchronous work.
+UID updates replace only the modification rules of an existing gateway
+job. The job keeps its original flags and hop limit, while cgw_parse_attr()
+selects modification functions using the flags supplied with the update.
+A request that changes CGW_FLAGS_CAN_FD can therefore install CAN FD data
+operations on a Classical CAN job.
 
-Version 2.17.0 bounds the request path exposed to the cookie jar.</p>
+As in cgw_remove_job(), require both the flags and the hop limit to match
+when updating a job by UID. Changes to either setting are ineffective
+because the job keeps its original settings.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-159930" data-description="missing authorization vulnerability in cozmoslabs profile builder profile-builder allows exploiting incorrectly configured access control security levels.this issue affects profile builder: from n/a before 4.1.1.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-159930" target="_blank">CVE-2026-159930</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-29 04:18:48 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 5.3</p>
-                    <p>Missing Authorization vulnerability in Cozmoslabs Profile Builder profile-builder allows Exploiting Incorrectly Configured Access Control Security Levels.This issue affects Profile Builder: from n/a before 4.1.1.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-159929" data-description="improper neutralization of input during web page generation ('cross-site scripting') vulnerability in cozmoslabs profile builder profile-builder allows stored xss.this issue affects profile builder: from n/a before 4.1.1.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-159929" target="_blank">CVE-2026-159929</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-29 04:18:48 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 6.5</p>
-                    <p>Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting') vulnerability in Cozmoslabs Profile Builder profile-builder allows Stored XSS.This issue affects Profile Builder: from n/a before 4.1.1.</p>
-                </div>
-        
-                <div class="cve-entry" data-cve-id="CVE-2026-159708" data-description="joomla extension - vcmb.fr - access restrictions bypass through helper controllers in contentbuilder ng extension 6.1.10-6.1.22.5 - the helper controllers of the site accepted a view name from the request and rendered the list and statistics views without the permission checks of their own controllers. unauthenticated users can read the records of views that are closed to them. the issue is fixed in version 6.1.23.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-159708" target="_blank">CVE-2026-159708</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-29 04:18:46 CDT</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-161614" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+can: j1939: fix "struct j1939_ecu" refcount leak
+
+syzbot is reporting "struct j1939_ecu" refcount leak, for
+
+  j1939_ecu_get(ecu);
+  priv->ents[ecu->addr] = ecu;
+
+in j1939_ecu_map_locked() from j1939_ecu_timer_handler() can succeed
+even after
+
+  priv->ents[ecu->addr] = null;
+  j1939_ecu_put(ecu);
+
+in j1939_ecu_unmap_locked() from j1939_ecu_unmap_all() from
+__j1939_rx_release() from j1939_netdev_stop() has completed.
+
+fix this problem by making j1939_ecu_map_locked() no-op
+when __j1939_rx_release() was already called (indicated by
+ecu->priv->rx_kref == 0).
+
+this hung up problem was reproduced using a reproducer [1]. oleksij rempel
+has confirmed using this reproducer that making j1939_ecu_map_locked()
+no-op can cause uaf on "struct j1939_priv" at write_unlock(&priv->lock)
+which follows j1939_ecu_put(ecu) in j1939_ecu_timer_handler(), for
+kfree(priv) is synchronously called from __j1939_priv_release() from
+j1939_priv_put() from __j1939_ecu_release() from j1939_ecu_put(ecu) from
+j1939_ecu_timer_handler(). fix this uaf problem by holding a temporary ref
+on this priv.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-161614" target="_blank">CVE-2026-161614</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-29 06:19:33 CDT</p>
                     <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
                     <p><span class="feed-label">CVSS Score:</span> N/A</p>
-                    <p>Joomla Extension - vcmb.fr - Access restrictions bypass through helper controllers in ContentBuilder NG extension 6.1.10-6.1.22.5 - The helper controllers of the site accepted a view name from the request and rendered the list and statistics views without the permission checks of their own controllers. Unauthenticated users can read the records of views that are closed to them. The issue is fixed in version 6.1.23.</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+can: j1939: fix "struct j1939_ecu" refcount leak
+
+syzbot is reporting "struct j1939_ecu" refcount leak, for
+
+  j1939_ecu_get(ecu);
+  priv->ents[ecu->addr] = ecu;
+
+in j1939_ecu_map_locked() from j1939_ecu_timer_handler() can succeed
+even after
+
+  priv->ents[ecu->addr] = NULL;
+  j1939_ecu_put(ecu);
+
+in j1939_ecu_unmap_locked() from j1939_ecu_unmap_all() from
+__j1939_rx_release() from j1939_netdev_stop() has completed.
+
+Fix this problem by making j1939_ecu_map_locked() no-op
+when __j1939_rx_release() was already called (indicated by
+ecu->priv->rx_kref == 0).
+
+This hung up problem was reproduced using a reproducer [1]. Oleksij Rempel
+has confirmed using this reproducer that making j1939_ecu_map_locked()
+no-op can cause UAF on "struct j1939_priv" at write_unlock(&priv->lock)
+which follows j1939_ecu_put(ecu) in j1939_ecu_timer_handler(), for
+kfree(priv) is synchronously called from __j1939_priv_release() from
+j1939_priv_put() from __j1939_ecu_release() from j1939_ecu_put(ecu) from
+j1939_ecu_timer_handler(). Fix this UAF problem by holding a temporary ref
+on this priv.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-150057" data-description="uncontrolled resource consumption (memory exhaustion) vulnerability in the qt http request parsing of the qhttpserver.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-150057" target="_blank">CVE-2026-150057</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-29 04:18:41 CDT</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-161613" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+s390/zcrypt: put the opened zcdn device in zcrypt_release()
+
+zcrypt_open() keeps the device reference returned by
+find_zcdndev_by_devt() and stores a pointer to that device's permissions
+in filp->private_data. zcrypt_release() instead looks the device up
+again by its devt and drops two references on the result.
+
+if the original zcdn device is destroyed while the file is open, the
+lookup can find no device or a new device using the same minor. the
+original reference then leaks. in the latter case the replacement
+device also loses a reference it never handed out, which can cause
+use-after-free when it is subsequently destroyed.
+
+recover the originally opened device from filp->private_data and put
+only that device. the global ap_perms pointer identifies files for
+which zcrypt_open() took no zcdn reference.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-161613" target="_blank">CVE-2026-161613</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-29 06:19:33 CDT</p>
                     <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
                     <p><span class="feed-label">CVSS Score:</span> N/A</p>
-                    <p>Uncontrolled resource consumption (memory exhaustion) vulnerability in the Qt HTTP request parsing of the QHttpServer.</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+s390/zcrypt: Put the opened zcdn device in zcrypt_release()
+
+zcrypt_open() keeps the device reference returned by
+find_zcdndev_by_devt() and stores a pointer to that device's permissions
+in filp->private_data. zcrypt_release() instead looks the device up
+again by its devt and drops two references on the result.
+
+If the original zcdn device is destroyed while the file is open, the
+lookup can find no device or a new device using the same minor. The
+original reference then leaks. In the latter case the replacement
+device also loses a reference it never handed out, which can cause
+use-after-free when it is subsequently destroyed.
+
+Recover the originally opened device from filp->private_data and put
+only that device. The global ap_perms pointer identifies files for
+which zcrypt_open() took no zcdn reference.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-149259" data-description="an improper input validation vulnerability in the qt framework qt remote objects servers generated by the qt interface framework module">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-149259" target="_blank">CVE-2026-149259</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-29 04:18:41 CDT</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-161612" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+drivers: hv: util: fix transport teardown on util_probe() failure
+
+commit 07a756a49f4b ("drivers: hv: util: avoid accessing a ringbuffer
+not initialized yet") moved the creation of the kvp and vss transports
+after vmbus_open(). util_probe() still calls srv->util_deinit() when
+vmbus_open() or util_init_transport() fails, and hv_kvp_deinit() and
+hv_vss_deinit() destroy hvt unconditionally.
+
+on the first probe, or when hvutil_transport_init() has failed, hvt is
+null and hvutil_transport_destroy() dereferences it.  after an unbind,
+hvt still points to the transport freed by util_remove(), so a failed
+re-probe frees it a second time.
+
+skip the destroy when there is no transport and clear hvt after it.
+
+[hamza: drop last 2 lines of commit message]">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-161612" target="_blank">CVE-2026-161612</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-29 06:19:33 CDT</p>
                     <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
                     <p><span class="feed-label">CVSS Score:</span> N/A</p>
-                    <p>An improper input validation vulnerability in the Qt Framework Qt Remote Objects servers generated by the Qt Interface Framework module</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+Drivers: hv: util: Fix transport teardown on util_probe() failure
+
+Commit 07a756a49f4b ("Drivers: hv: util: Avoid accessing a ringbuffer
+not initialized yet") moved the creation of the KVP and VSS transports
+after vmbus_open(). util_probe() still calls srv->util_deinit() when
+vmbus_open() or util_init_transport() fails, and hv_kvp_deinit() and
+hv_vss_deinit() destroy hvt unconditionally.
+
+On the first probe, or when hvutil_transport_init() has failed, hvt is
+NULL and hvutil_transport_destroy() dereferences it.  After an unbind,
+hvt still points to the transport freed by util_remove(), so a failed
+re-probe frees it a second time.
+
+Skip the destroy when there is no transport and clear hvt after it.
+
+[hamza: drop last 2 lines of commit message]</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-134930" data-description="null pointer dereference vulnerability in the brotli-compressed http response handling of the qnetworkaccessmanager">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-134930" target="_blank">CVE-2026-134930</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-29 04:18:41 CDT</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-161611" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+drivers: hv: vmbus: copy dynamic ids before dropping the lock
+
+dynamic ids are freed by remove_id_store() while holding dynids.lock, so a
+pointer into a dynamic id entry is valid only while that lock is held.
+hv_vmbus_dynid_match() currently returns such a pointer after unlocking. a
+concurrent remove_id write can therefore free the entry before a driver
+probe dereferences it.
+
+copy a matching dynamic id under the lock and pass the caller-owned copy to
+the probe callback. this follows the lifetime handling added for pci by
+commit 3ffc4c9690c3 ("pci: fix uaf when probe runs concurrent to dyn id
+removal") and for usb by commit ef8154d8b52d ("usb: fix uaf when probe runs
+concurrent to dyn id removal"). document that the id is valid only for the
+duration of probe.
+
+because matching and probing perform separate lookups, removal can also
+happen between them. reject the probe if the second lookup no longer finds
+an id instead of passing null to drivers which dereference it. keep the
+hvsock exception because it does not use an id table or inspect the id.
+
+this issue was found by static analysis of the dynamic id lifetime.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-161611" target="_blank">CVE-2026-161611</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-29 06:19:33 CDT</p>
                     <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
                     <p><span class="feed-label">CVSS Score:</span> N/A</p>
-                    <p>Null pointer dereference vulnerability in the Brotli-compressed HTTP response handling of the QNetworkAccessManager</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+Drivers: hv: vmbus: copy dynamic IDs before dropping the lock
+
+Dynamic IDs are freed by remove_id_store() while holding dynids.lock, so a
+pointer into a dynamic ID entry is valid only while that lock is held.
+hv_vmbus_dynid_match() currently returns such a pointer after unlocking. A
+concurrent remove_id write can therefore free the entry before a driver
+probe dereferences it.
+
+Copy a matching dynamic ID under the lock and pass the caller-owned copy to
+the probe callback. This follows the lifetime handling added for PCI by
+commit 3ffc4c9690c3 ("PCI: Fix UAF when probe runs concurrent to dyn ID
+removal") and for USB by commit ef8154d8b52d ("usb: fix UAF when probe runs
+concurrent to dyn ID removal"). Document that the ID is valid only for the
+duration of probe.
+
+Because matching and probing perform separate lookups, removal can also
+happen between them. Reject the probe if the second lookup no longer finds
+an ID instead of passing NULL to drivers which dereference it. Keep the
+hvsock exception because it does not use an ID table or inspect the ID.
+
+This issue was found by static analysis of the dynamic ID lifetime.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-161472" data-description="a flaw was found in the userpolicyprovider component of keycloak. the issue occurs because the system uses a substring matching method instead of an exact match when evaluating user policies. this allows a client manager to gain the authorization rights of a target user by using a portion of that user name or id. as a result, an attacker could access sensitive information or perform actions intended only for the target user.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-161472" target="_blank">CVE-2026-161472</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-29 03:18:04 CDT</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-161610" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+mshv: don't free overlay pages after a failed unmap
+
+on l1vh partitions where the vmm can provide overlay gpfns, the kernel
+allocates the vp state and stats pages and supplies them to the
+hypervisor as overlay locations through hv_map_vp_state_page() and
+hv_map_stats_page(). the hypervisor may write intercept messages,
+register state, and statistics to these pages. only a successful
+hvcall_unmap_vp_state_page or hvcall_unmap_stats_page confirms that the
+corresponding overlay has been revoked.
+
+hv_unmap_vp_state_page() and hv_unmap_stats_page() free the overlay
+page regardless of the hypercall result. if the unmap fails, revocation
+is unconfirmed, but dropping the driver's page reference may still
+allow the page to be returned to the allocator and reused. a subsequent
+hypervisor write through a retained overlay could then corrupt an
+unrelated kernel or user allocation.
+
+free an overlay page only after the unmap hypercall succeeds. on failure,
+leak the page rather than return memory that the hypervisor may still be
+able to access. this matches how the rest of drivers/hv handles pages
+whose state is unknown after a failed hypervisor operation; for example,
+hv_free_page() leaks a page that could not be re-encrypted. log the
+leaked page in both helpers, as some of their callers discard the
+return value.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-161610" target="_blank">CVE-2026-161610</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-29 06:19:33 CDT</p>
                     <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
                     <p><span class="feed-label">CVSS Score:</span> N/A</p>
-                    <p>A flaw was found in the UserPolicyProvider component of Keycloak. The issue occurs because the system uses a substring matching method instead of an exact match when evaluating user policies. This allows a client manager to gain the authorization rights of a target user by using a portion of that user name or ID. As a result, an attacker could access sensitive information or perform actions intended only for the target user.</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+mshv: Don't free overlay pages after a failed unmap
+
+On L1VH partitions where the VMM can provide overlay GPFNs, the kernel
+allocates the VP state and stats pages and supplies them to the
+hypervisor as overlay locations through hv_map_vp_state_page() and
+hv_map_stats_page(). The hypervisor may write intercept messages,
+register state, and statistics to these pages. Only a successful
+HVCALL_UNMAP_VP_STATE_PAGE or HVCALL_UNMAP_STATS_PAGE confirms that the
+corresponding overlay has been revoked.
+
+hv_unmap_vp_state_page() and hv_unmap_stats_page() free the overlay
+page regardless of the hypercall result. If the unmap fails, revocation
+is unconfirmed, but dropping the driver's page reference may still
+allow the page to be returned to the allocator and reused. A subsequent
+hypervisor write through a retained overlay could then corrupt an
+unrelated kernel or user allocation.
+
+Free an overlay page only after the unmap hypercall succeeds. On failure,
+leak the page rather than return memory that the hypervisor may still be
+able to access. This matches how the rest of drivers/hv handles pages
+whose state is unknown after a failed hypervisor operation; for example,
+hv_free_page() leaks a page that could not be re-encrypted. Log the
+leaked page in both helpers, as some of their callers discard the
+return value.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-161471" data-description="a flaw was found in the identity provider force sync mode of the keycloak-services library, which is the core component of red hat build of keycloak responsible for authentication and user federation. the issue occurs when a federated user's email is updated during login without checking if the new email conflicts with an existing user's username. an attacker can exploit this by changing their email at an external provider to match a victim's username, causing the victim to be locked out of their account during subsequent login attempts.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-161471" target="_blank">CVE-2026-161471</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-29 03:18:04 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 4.3</p>
-                    <p>A flaw was found in the identity provider FORCE sync mode of the keycloak-services library, which is the core component of Red Hat Build of Keycloak responsible for authentication and user federation. The issue occurs when a federated user's email is updated during login without checking if the new email conflicts with an existing user's username. An attacker can exploit this by changing their email at an external provider to match a victim's username, causing the victim to be locked out of their account during subsequent login attempts.</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-161609" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+fs/ntfs3: fix seek_data/seek_hole for wof compressed and dedup files
+
+since commit c61326967728 ("fs/ntfs3: implement llseek
+seek_data/seek_hole by scanning data runs"), ntfs_llseek() finds data
+and holes by scanning the runs of the unnamed $data attribute.
+
+this breaks wof compressed files. their data is stored in the
+wofcompresseddata stream and the unnamed stream is completely sparse,
+so seek_data returns -enxio and the whole file looks like a hole.
+deduplicated files keep their data outside the unnamed stream as well.
+
+cp from coreutils uses seek_data for these files and silently creates a
+file full of zeros.
+
+fix this by using generic_file_llseek_size() for files with
+ni_flag_compressed_mask or ni_flag_deduplicated set, like before the
+commit above.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-161609" target="_blank">CVE-2026-161609</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-29 06:19:33 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+fs/ntfs3: fix SEEK_DATA/SEEK_HOLE for WOF compressed and dedup files
+
+Since commit c61326967728 ("fs/ntfs3: implement llseek
+SEEK_DATA/SEEK_HOLE by scanning data runs"), ntfs_llseek() finds data
+and holes by scanning the runs of the unnamed $DATA attribute.
+
+This breaks WOF compressed files. Their data is stored in the
+WofCompressedData stream and the unnamed stream is completely sparse,
+so SEEK_DATA returns -ENXIO and the whole file looks like a hole.
+Deduplicated files keep their data outside the unnamed stream as well.
+
+cp from coreutils uses SEEK_DATA for these files and silently creates a
+file full of zeros.
+
+Fix this by using generic_file_llseek_size() for files with
+NI_FLAG_COMPRESSED_MASK or NI_FLAG_DEDUPLICATED set, like before the
+commit above.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-161469" data-description="the meetinghub developed by hamastar technology has a use of hard-coded cryptographic key vulnerability. unauthenticated remote attackers can use this hard-coded key to encrypt the username they intend to query and send requests to the system api to retrieve user sensitive data, such as usernames and plain text passwords.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-161469" target="_blank">CVE-2026-161469</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-29 03:18:04 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-online">CRITICAL</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 9.8</p>
-                    <p>The MeetingHub developed by HAMASTAR Technology has a Use of Hard-coded Cryptographic Key vulnerability. Unauthenticated remote attackers can use this hard-coded key to encrypt the username they intend to query and send requests to the system API to retrieve user sensitive data, such as usernames and plain text passwords.</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-161608" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+fsverity: hold inode lock while building the merkle tree
+
+fs_ioc_enable_verity drops i_rwsem while building the merkle tree,
+relying on deny_write_access() to keep the file from changing.
+
+however, that doesn't exclude operations that take i_rwsem without
+needing a writable fd.  some of these are available to the file owner
+(or, in the case of f2fs_ioc_set_pin_file, to anyone who can open the
+file) and interfere with enabling verity:
+
+- on ext4, clearing ext4_extents_fl on a small file converts it to
+  indirect block mapping.  yet, enabling verity still completes.  the
+  next time the inode is loaded, ext4_error_inode() is called, which can
+  remount the filesystem read-only or panic.
+
+- on f2fs, f2fs_compr_fl or f2fs_ioc_set_pin_file can be set on a file
+  that has no blocks allocated yet.  that flips its compression or
+  pinning state while the merkle tree is being written.
+
+also, ext4 and f2fs write the merkle tree using buffered writes to the
+pagecache.  that isn't safe without i_rwsem; e.g., concurrently changing
+ext4_journal_data_fl can corrupt the journal or the tree.
+
+fix this by holding i_rwsem from ->begin_enable_verity() through
+->end_enable_verity().
+
+since ->read_iter() takes i_rwsem for read for o_direct on ext4 and
+btrfs, read the file data using filemap_read() instead of
+__kernel_read().  note: a side effect is that these internal reads no
+longer generate fsnotify access events or count towards i/o stats.
+
+this reverses the original decision not to hold i_rwsem during the
+build.  chmod, chown, unlink, o_direct reads, etc. on the file will now
+wait -- possibly long enough to trigger hung task warnings on very large
+files.  that risk is accepted: correctness requires the lock, and
+enabling verity is rare and normally done on files not otherwise in use.
+
+a concurrent fs_ioc_enable_verity on the same file no longer fails with
+ebusy, but rather waits on the lock (killably) then fails with eexist
+(or continues on, if the first call failed).  this breaks xfstest
+generic/572, which tests the ebusy case and will need to be updated; it
+isn't known to break any real users.  the now-unreachable ebusy checks
+in the filesystems will be removed by later commits.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-161608" target="_blank">CVE-2026-161608</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-29 06:19:32 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+fsverity: Hold inode lock while building the Merkle tree
+
+FS_IOC_ENABLE_VERITY drops i_rwsem while building the Merkle tree,
+relying on deny_write_access() to keep the file from changing.
+
+However, that doesn't exclude operations that take i_rwsem without
+needing a writable fd.  Some of these are available to the file owner
+(or, in the case of F2FS_IOC_SET_PIN_FILE, to anyone who can open the
+file) and interfere with enabling verity:
+
+- On ext4, clearing EXT4_EXTENTS_FL on a small file converts it to
+  indirect block mapping.  Yet, enabling verity still completes.  The
+  next time the inode is loaded, EXT4_ERROR_INODE() is called, which can
+  remount the filesystem read-only or panic.
+
+- On f2fs, F2FS_COMPR_FL or F2FS_IOC_SET_PIN_FILE can be set on a file
+  that has no blocks allocated yet.  That flips its compression or
+  pinning state while the Merkle tree is being written.
+
+Also, ext4 and f2fs write the Merkle tree using buffered writes to the
+pagecache.  That isn't safe without i_rwsem; e.g., concurrently changing
+EXT4_JOURNAL_DATA_FL can corrupt the journal or the tree.
+
+Fix this by holding i_rwsem from ->begin_enable_verity() through
+->end_enable_verity().
+
+Since ->read_iter() takes i_rwsem for read for O_DIRECT on ext4 and
+btrfs, read the file data using filemap_read() instead of
+__kernel_read().  Note: a side effect is that these internal reads no
+longer generate fsnotify access events or count towards I/O stats.
+
+This reverses the original decision not to hold i_rwsem during the
+build.  chmod, chown, unlink, O_DIRECT reads, etc. on the file will now
+wait -- possibly long enough to trigger hung task warnings on very large
+files.  That risk is accepted: correctness requires the lock, and
+enabling verity is rare and normally done on files not otherwise in use.
+
+A concurrent FS_IOC_ENABLE_VERITY on the same file no longer fails with
+EBUSY, but rather waits on the lock (killably) then fails with EEXIST
+(or continues on, if the first call failed).  This breaks xfstest
+generic/572, which tests the EBUSY case and will need to be updated; it
+isn't known to break any real users.  The now-unreachable EBUSY checks
+in the filesystems will be removed by later commits.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-161468" data-description="the meetinghub developed by hamastar technology has a sql injection vulnerability. unauthenticated remote attackers can inject arbitrary sql commands to read database contents.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-161468" target="_blank">CVE-2026-161468</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-29 03:18:04 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 7.5</p>
-                    <p>The MeetingHub developed by HAMASTAR Technology has a SQL Injection vulnerability. Unauthenticated remote attackers can inject arbitrary SQL commands to read database contents.</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-161607" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+kernfs: check the active count only before a node's first activation
+
+writing 0 and then 1 to cgroup.pressure hides a cgroup's pressure files
+and shows them again with kernfs_show(). if a psi trigger is written to
+one of these files at the same time, the show can hit this warning:
+
+  warning: fs/kernfs/dir.c:1480 at kernfs_activate_one+0xe6/0xf0
+  call trace:
+   kernfs_show+0xa8/0xe0
+   cgroup_pressure_write+0x17c/0x220
+   cgroup_file_write+0x17f/0x440
+   kernfs_fop_write_iter+0x20c/0x2d0
+
+the trigger writer breaks its active protection in cgroup_kn_lock_live()
+and waits for cgroup_mutex. the hide cannot wait for the writer, because
+it holds cgroup_mutex. the writer then takes its reference back with
+kernfs_unbreak_active_protection(), so the hidden node has one active
+reference. if the show runs before the writer drops it,
+kernfs_activate_one() warns. the count is still correct: the writer
+drops the reference when it finishes.
+
+nothing can hold an active reference before a node's first activation,
+so check the count only then, before the early return, which also
+covers a node that is hidden at that point. resctrl can hit the same
+warning since commit 2d77f9768850 ("fs/resctrl: prevent deadlock and
+use-after-free in info file handlers"): its info file handlers break
+active protection on files it hides and shows. commit 071d8e4c2a3b
+("kernfs: relax constraint in draining guard") relaxed the same check in
+kernfs_should_drain_open_files().
+
+tested in a vm with commit 8996b7c8174a ("kernfs: recheck of->released
+after acquiring the active reference") applied, which fixes a separate
+crash in the same test. six threads write psi triggers while another
+thread writes 0 and 1 to cgroup.pressure for 15 seconds. without this
+change the warning fired in all 8 runs, also when an unprivileged user
+does all of it in a delegated cgroup. with it, there was no warning in
+11 runs, though a debug counter showed the show still found the extra
+reference. the kernfs and cgroup selftests pass.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-161607" target="_blank">CVE-2026-161607</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-29 06:19:32 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+kernfs: check the active count only before a node's first activation
+
+Writing 0 and then 1 to cgroup.pressure hides a cgroup's pressure files
+and shows them again with kernfs_show(). If a PSI trigger is written to
+one of these files at the same time, the show can hit this warning:
+
+  WARNING: fs/kernfs/dir.c:1480 at kernfs_activate_one+0xe6/0xf0
+  Call Trace:
+   kernfs_show+0xa8/0xe0
+   cgroup_pressure_write+0x17c/0x220
+   cgroup_file_write+0x17f/0x440
+   kernfs_fop_write_iter+0x20c/0x2d0
+
+The trigger writer breaks its active protection in cgroup_kn_lock_live()
+and waits for cgroup_mutex. The hide cannot wait for the writer, because
+it holds cgroup_mutex. The writer then takes its reference back with
+kernfs_unbreak_active_protection(), so the hidden node has one active
+reference. If the show runs before the writer drops it,
+kernfs_activate_one() warns. The count is still correct: the writer
+drops the reference when it finishes.
+
+Nothing can hold an active reference before a node's first activation,
+so check the count only then, before the early return, which also
+covers a node that is hidden at that point. resctrl can hit the same
+warning since commit 2d77f9768850 ("fs/resctrl: Prevent deadlock and
+use-after-free in info file handlers"): its info file handlers break
+active protection on files it hides and shows. Commit 071d8e4c2a3b
+("kernfs: Relax constraint in draining guard") relaxed the same check in
+kernfs_should_drain_open_files().
+
+Tested in a VM with commit 8996b7c8174a ("kernfs: recheck of->released
+after acquiring the active reference") applied, which fixes a separate
+crash in the same test. Six threads write PSI triggers while another
+thread writes 0 and 1 to cgroup.pressure for 15 seconds. Without this
+change the warning fired in all 8 runs, also when an unprivileged user
+does all of it in a delegated cgroup. With it, there was no warning in
+11 runs, though a debug counter showed the show still found the extra
+reference. The kernfs and cgroup selftests pass.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-161467" data-description="the meetinghub developed by hamastar technology has a sensitive data exposure vulnerability. unauthenticated remote attackers can directly access a system configuration file and obtain plaintext administrator credentials.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-161467" target="_blank">CVE-2026-161467</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-29 03:18:04 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-online">HIGH</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 7.5</p>
-                    <p>The MeetingHub developed by HAMASTAR Technology has a Sensitive Data Exposure vulnerability. Unauthenticated remote attackers can directly access a system configuration file and obtain plaintext administrator credentials.</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-161606" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+uprobes: fix 32-bit offset truncation in find_active_uprobe_speculative()
+
+find_active_uprobe_speculative() computes the probed file offset as:
+
+    offset = (loff_t)(vma_start_pgoff(vma) << page_shift) +
+             (bp_vaddr - vma->vm_start);
+
+the shift is performed in unsigned long before the cast to loff_t.  on
+32-bit kernels pgoff_t is 32 bits, so mapping offsets at or above 4 gib
+lose their upper bits.  the speculative lookup then searches for a uprobe
+at the truncated offset: if a uprobe exists there in the same inode,
+handle_swbp() treats the trap as a hit for that uprobe, runs the wrong
+consumer, and emulates or single-steps the wrong saved instruction from
+uprobe->arch instead of delivering sigtrap (or handling a real high-offset
+uprobe).  if no uprobe exists at the truncated offset, a real high-offset
+uprobe misses the speculative path and falls back to mmap_read_lock().
+
+use vaddr_to_offset(), which casts the page offset to loff_t before
+shifting and matches find_active_uprobe_rcu().
+
+reproduced on a 32-bit i386 kernel with config_uprobe_events=y: a uprobe
+is registered at file offset 0 (on a nop instruction), the file is mapped
+at offset 0 and at 4 gib, and an int3 is executed in the 4 gib mapping.
+before the fix the offset-0 trace event fires and the int3 is skipped
+(child exits 42); after the fix no event fires and the child is killed by
+sigtrap.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-161606" target="_blank">CVE-2026-161606</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-29 06:19:32 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+uprobes: Fix 32-bit offset truncation in find_active_uprobe_speculative()
+
+find_active_uprobe_speculative() computes the probed file offset as:
+
+    offset = (loff_t)(vma_start_pgoff(vma) << PAGE_SHIFT) +
+             (bp_vaddr - vma->vm_start);
+
+The shift is performed in unsigned long before the cast to loff_t.  On
+32-bit kernels pgoff_t is 32 bits, so mapping offsets at or above 4 GiB
+lose their upper bits.  The speculative lookup then searches for a uprobe
+at the truncated offset: if a uprobe exists there in the same inode,
+handle_swbp() treats the trap as a hit for that uprobe, runs the wrong
+consumer, and emulates or single-steps the wrong saved instruction from
+uprobe->arch instead of delivering SIGTRAP (or handling a real high-offset
+uprobe).  If no uprobe exists at the truncated offset, a real high-offset
+uprobe misses the speculative path and falls back to mmap_read_lock().
+
+Use vaddr_to_offset(), which casts the page offset to loff_t before
+shifting and matches find_active_uprobe_rcu().
+
+Reproduced on a 32-bit i386 kernel with CONFIG_UPROBE_EVENTS=y: a uprobe
+is registered at file offset 0 (on a nop instruction), the file is mapped
+at offset 0 and at 4 GiB, and an int3 is executed in the 4 GiB mapping.
+Before the fix the offset-0 trace event fires and the int3 is skipped
+(child exits 42); after the fix no event fires and the child is killed by
+SIGTRAP.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-159918" data-description="missing authorization vulnerability in wedevs wedocs wedocs allows exploiting incorrectly configured access control security levels.this issue affects wedocs: from n/a before 2.6.7.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-159918" target="_blank">CVE-2026-159918</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-29 03:18:04 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 5.3</p>
-                    <p>Missing Authorization vulnerability in weDevs weDocs wedocs allows Exploiting Incorrectly Configured Access Control Security Levels.This issue affects weDocs: from n/a before 2.6.7.</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-161605" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+platform/loongarch: laptop: fix backlight device lifetime on unload
+
+the driver registers a platform backlight device during module init but
+discards the returned pointer. consequently, the backlight device is
+never unregistered when the module is removed, leaving its ops callbacks
+pointing into the freed module text. after module removal, reading the
+backlight's actual_brightness attribute can call the stale callback and
+crash the kernel. registration failures are also silently ignored.
+
+so store the returned pointer, use it for resume, and unregister it on
+module exit. check and report backlight registration failures.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-161605" target="_blank">CVE-2026-161605</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-29 06:19:32 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+platform/loongarch: laptop: Fix backlight device lifetime on unload
+
+The driver registers a platform backlight device during module init but
+discards the returned pointer. Consequently, the backlight device is
+never unregistered when the module is removed, leaving its ops callbacks
+pointing into the freed module text. After module removal, reading the
+backlight's actual_brightness attribute can call the stale callback and
+crash the kernel. Registration failures are also silently ignored.
+
+So store the returned pointer, use it for resume, and unregister it on
+module exit. Check and report backlight registration failures.</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-159914" data-description="improper neutralization of script-related html tags in a web page (basic xss) vulnerability in videowhisper.com paid videochat turnkey site ppv-live-webcams allows code injection.this issue affects paid videochat turnkey site: from n/a before 8.1.4.44.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-159914" target="_blank">CVE-2026-159914</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-29 03:18:03 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 5.3</p>
-                    <p>Improper Neutralization of Script-Related HTML Tags in a Web Page (Basic XSS) vulnerability in VideoWhisper.com Paid Videochat Turnkey Site ppv-live-webcams allows Code Injection.This issue affects Paid Videochat Turnkey Site: from n/a before 8.1.4.44.</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-161604" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+writeback: pin bdi in inode_switch_wbs_work_fn() for root wb
+
+commit 31c1d19ead2c ("writeback: use a per-sb counter to drain inode wb
+switches at umount") replaced flush_workqueue(isw_wq) in
+cgroup_writeback_umount() with a per-sb counter drained via
+cgroup_writeback_unpin(sb).  however, process_inode_switch_wbs() calls
+cgroup_writeback_unpin(sb) before calling wb_put(new_wb), and
+inode_switch_wbs_work_fn() subsequently calls wb_put(new_wb).
+
+for non-root cgwbs, inode_switch_wbs_work_fn() grabs a percpu_ref on
+new_wb via wb_get(new_wb), which pins new_wb->bdi until
+cgwb_release_workfn() drops it.  for the root writeback (&bdi->wb),
+wb->refcnt is unused, so wb_get() and wb_put() do not keep bdi alive
+(while wb_put() still dereferences wb->bdi).  once
+cgroup_writeback_unpin(sb) wakes umount, generic_shutdown_super() can
+unregister and free bdi via bdi_put(sb->s_bdi) -> release_bdi() ->
+kfree(bdi) before process_inode_switch_wbs() and
+inode_switch_wbs_work_fn() finish accessing &bdi->wb:
+
+  bug: kasan: slab-use-after-free in inode_switch_wbs_work_fn+0xf9c/0x1330
+  read of size 8 at addr ffff00000c632068 by task kworker/0:2/67
+  workqueue: inode_switch_wbs inode_switch_wbs_work_fn
+  call trace:
+   __asan_load8
+   inode_switch_wbs_work_fn
+   process_one_work
+  freed by task 93:
+   kfree
+   release_bdi
+   bdi_put
+   generic_shutdown_super
+   kill_anon_super
+   btrfs_kill_super
+
+in inode_switch_wbs_work_fn(), while list is non-empty every queued
+isw still holds cgroup_writeback_pin(sb) and pinned inodes referencing
+a non-root old_wb, keeping bdi alive. so pin bdi with bdi_get() next to
+wb_get() there and drop it with bdi_put() after wb_put() once all items
+are processed. that keeps the root wb alive as well.
+
+[brauner: pin the bdi unconditionally as jan suggested]">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-161604" target="_blank">CVE-2026-161604</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-29 06:19:32 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+writeback: pin bdi in inode_switch_wbs_work_fn() for root wb
+
+Commit 31c1d19ead2c ("writeback: use a per-sb counter to drain inode wb
+switches at umount") replaced flush_workqueue(isw_wq) in
+cgroup_writeback_umount() with a per-sb counter drained via
+cgroup_writeback_unpin(sb).  However, process_inode_switch_wbs() calls
+cgroup_writeback_unpin(sb) before calling wb_put(new_wb), and
+inode_switch_wbs_work_fn() subsequently calls wb_put(new_wb).
+
+For non-root cgwbs, inode_switch_wbs_work_fn() grabs a percpu_ref on
+new_wb via wb_get(new_wb), which pins new_wb->bdi until
+cgwb_release_workfn() drops it.  For the root writeback (&bdi->wb),
+wb->refcnt is unused, so wb_get() and wb_put() do not keep bdi alive
+(while wb_put() still dereferences wb->bdi).  Once
+cgroup_writeback_unpin(sb) wakes umount, generic_shutdown_super() can
+unregister and free bdi via bdi_put(sb->s_bdi) -> release_bdi() ->
+kfree(bdi) before process_inode_switch_wbs() and
+inode_switch_wbs_work_fn() finish accessing &bdi->wb:
+
+  BUG: KASAN: slab-use-after-free in inode_switch_wbs_work_fn+0xf9c/0x1330
+  Read of size 8 at addr ffff00000c632068 by task kworker/0:2/67
+  Workqueue: inode_switch_wbs inode_switch_wbs_work_fn
+  Call trace:
+   __asan_load8
+   inode_switch_wbs_work_fn
+   process_one_work
+  Freed by task 93:
+   kfree
+   release_bdi
+   bdi_put
+   generic_shutdown_super
+   kill_anon_super
+   btrfs_kill_super
+
+In inode_switch_wbs_work_fn(), while list is non-empty every queued
+isw still holds cgroup_writeback_pin(sb) and pinned inodes referencing
+a non-root old_wb, keeping bdi alive. So pin bdi with bdi_get() next to
+wb_get() there and drop it with bdi_put() after wb_put() once all items
+are processed. That keeps the root wb alive as well.
+
+[brauner: pin the bdi unconditionally as Jan suggested]</p>
                 </div>
         
-                <div class="cve-entry" data-cve-id="CVE-2026-159884" data-description="improper neutralization of input during web page generation ('cross-site scripting') vulnerability in magepeople inc. wpevently mage-eventpress allows stored xss.this issue affects wpevently: from n/a before 5.7.21.">
-                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-159884" target="_blank">CVE-2026-159884</a></h2>
-                    <p><span class="feed-label">Published:</span> 2026-12-29 03:18:03 CDT</p>
-                    <p><span class="feed-label">Severity:</span> <span class="status-offline">MEDIUM</span></p>
-                    <p><span class="feed-label">CVSS Score:</span> 6.5</p>
-                    <p>Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting') vulnerability in Magepeople inc. WpEvently mage-eventpress allows Stored XSS.This issue affects WpEvently: from n/a before 5.7.21.</p>
+                <div class="cve-entry" data-cve-id="CVE-2026-161603" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+ovl: reject file handles with len below the header size
+
+decoding an overlay file handle whose len is smaller than its header
+can cause out-of-bounds reads in ->fh_to_dentry() of the layer's fs.
+
+fb->len is the size of the header plus the real fid, and it comes from
+an exported file handle, an xattr or the name of an index entry.
+ovl_decode_real_fh() subtracts the header from it, so it can't be
+smaller than the header. but ovl_check_fb_len() only checks len against
+the size of the buffer, and btrfs, ceph and nilfs2 compare the negative
+fh_len that they get with a size_t:
+
+    ovl_decode_real_fh()
+      bytes = fb.len - offsetof(struct ovl_fb, fid)  = 20 - 21 = -1
+      exportfs_decode_fh(.., bytes >> 2, ..)         fh_len    = -1
+        ceph_fh_to_dentry()
+          fh_len < sizeof(*fh) / bytes_per_u32       false
+          __fh_to_dentry(sb, fh->ino)                past the buffer
+
+the fix used here is to treat a len below the header size as an invalid
+file handle.
+
+an index entry now fails the mount if its name, or the origin xattr
+that it is verified against, has such a len. it was kept or cleaned up
+as stale before. overlayfs never writes such a len.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-161603" target="_blank">CVE-2026-161603</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-29 06:19:32 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+ovl: reject file handles with len below the header size
+
+Decoding an overlay file handle whose len is smaller than its header
+can cause out-of-bounds reads in ->fh_to_dentry() of the layer's fs.
+
+fb->len is the size of the header plus the real fid, and it comes from
+an exported file handle, an xattr or the name of an index entry.
+ovl_decode_real_fh() subtracts the header from it, so it can't be
+smaller than the header. But ovl_check_fb_len() only checks len against
+the size of the buffer, and btrfs, ceph and nilfs2 compare the negative
+fh_len that they get with a size_t:
+
+    ovl_decode_real_fh()
+      bytes = fb.len - offsetof(struct ovl_fb, fid)  = 20 - 21 = -1
+      exportfs_decode_fh(.., bytes >> 2, ..)         fh_len    = -1
+        ceph_fh_to_dentry()
+          fh_len < sizeof(*fh) / BYTES_PER_U32       false
+          __fh_to_dentry(sb, fh->ino)                past the buffer
+
+The fix used here is to treat a len below the header size as an invalid
+file handle.
+
+An index entry now fails the mount if its name, or the origin xattr
+that it is verified against, has such a len. It was kept or cleaned up
+as stale before. overlayfs never writes such a len.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-161602" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+idpf: ignore tx timestamp replies once removal has started
+
+on remove, idpf_vc_core_deinit() keeps the virtchnl transaction manager
+up until the vports have been torn down, so mbx_task keeps processing
+replies while idpf_ptp_release() frees the tx timestamp trackers. an
+async virtchnl2_op_ptp_get_vport_tx_tstamp reply handled in that window
+reaches idpf_ptp_get_tx_tstamp_async_handler(), which reads
+vport->tx_tstamp_caps and takes its lock after
+idpf_ptp_release_vport_tstamp() may already have freed it.
+
+once idpf_remove_in_prog is set, wait for a mailbox task that may be
+running a callback before releasing anything, and make the tx timestamp
+callback return when the bit is set. matched replies to synchronous
+transactions are not affected, so the vport teardown still receives
+them; mbx_task is requeued straight away for that.
+
+the last patch of this series sets idpf_remove_in_prog on shutdown too,
+which would otherwise expose shutdown to the same window.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-161602" target="_blank">CVE-2026-161602</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-29 06:19:32 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+idpf: ignore Tx timestamp replies once removal has started
+
+On remove, idpf_vc_core_deinit() keeps the virtchnl transaction manager
+up until the vports have been torn down, so mbx_task keeps processing
+replies while idpf_ptp_release() frees the Tx timestamp trackers. An
+async VIRTCHNL2_OP_PTP_GET_VPORT_TX_TSTAMP reply handled in that window
+reaches idpf_ptp_get_tx_tstamp_async_handler(), which reads
+vport->tx_tstamp_caps and takes its lock after
+idpf_ptp_release_vport_tstamp() may already have freed it.
+
+Once IDPF_REMOVE_IN_PROG is set, wait for a mailbox task that may be
+running a callback before releasing anything, and make the Tx timestamp
+callback return when the bit is set. Matched replies to synchronous
+transactions are not affected, so the vport teardown still receives
+them; mbx_task is requeued straight away for that.
+
+The last patch of this series sets IDPF_REMOVE_IN_PROG on shutdown too,
+which would otherwise expose shutdown to the same window.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-161601" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+idpf: ignore link events once removal has started
+
+mbx_task keeps handling mailbox events while idpf_deinit_task() releases
+the vports: it requeues itself, or is queued from the mailbox interrupt,
+until idpf_vc_core_deinit() cancels it once the vports are gone. a
+virtchnl2_event_link_change event handled in that window looks its vport
+up in adapter->vports[] without a lock, and idpf_vport_dealloc()
+releases the netdev and frees the vport before it clears that slot, so
+idpf_handle_event_link() can follow a null netdev pointer or use the
+freed vport.
+
+make idpf_handle_event_link() return once idpf_remove_in_prog is set.
+the previous patch waits for a running mbx_task after the bit is set and
+before anything is released, so on remove a link event is either handled
+before the vports are torn down or ignored. shutdown has the same window
+today; the last patch of this series sets the bit there as well. the
+window also remains on a hard reset, which tears the vports down without
+setting the bit; that path is not changed here.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-161601" target="_blank">CVE-2026-161601</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-29 06:19:32 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+idpf: ignore link events once removal has started
+
+mbx_task keeps handling mailbox events while idpf_deinit_task() releases
+the vports: it requeues itself, or is queued from the mailbox interrupt,
+until idpf_vc_core_deinit() cancels it once the vports are gone. A
+VIRTCHNL2_EVENT_LINK_CHANGE event handled in that window looks its vport
+up in adapter->vports[] without a lock, and idpf_vport_dealloc()
+releases the netdev and frees the vport before it clears that slot, so
+idpf_handle_event_link() can follow a NULL netdev pointer or use the
+freed vport.
+
+Make idpf_handle_event_link() return once IDPF_REMOVE_IN_PROG is set.
+The previous patch waits for a running mbx_task after the bit is set and
+before anything is released, so on remove a link event is either handled
+before the vports are torn down or ignored. Shutdown has the same window
+today; the last patch of this series sets the bit there as well. The
+window also remains on a hard reset, which tears the vports down without
+setting the bit; that path is not changed here.</p>
+                </div>
+        
+                <div class="cve-entry" data-cve-id="CVE-2026-161600" data-description="in the linux kernel, the following vulnerability has been resolved:
+
+idpf: keep the mailbox up while tearing down vports on shutdown
+
+since commit 4c9106f4906a ("idpf: fix adapter null pointer dereference
+on reboot"), idpf_shutdown() calls idpf_vc_core_deinit() directly instead
+of idpf_remove(), so idpf_remove_in_prog is not set on shutdown.
+idpf_vc_core_deinit() uses that flag to decide when to shut the virtchnl
+transaction manager down. without it, libie_ctlq_xn_shutdown() runs
+before idpf_deinit_task() tears the vports down, so every message sent
+during that teardown (disable vport, disable queues, destroy vport)
+fails at once, and the device is never told that the vports are gone.
+
+a reset should clear that state, but on the system where this was found
+the device kept the queues enabled across a warm reboot. the first queue
+reconfiguration in the next kernel (udev setting the mtu) sends
+virtchnl2_op_del_queues, and the device then writes sw_marker tx
+completions to the previous kernel's completion rings. with the iommu
+translating, those writes fault about 19 s into every such boot:
+
+  arm-smmu-v3 arm-smmu-v3.12.auto: event: f_translation client: 0006:01:00.0 sid: 0x30100 ssid: 0x0 iova: 0x3ef60840 ipa: 0x0
+
+in iommu pass-through mode they corrupt pages the new kernel has reused.
+
+set idpf_remove_in_prog at the start of idpf_shutdown(), as
+idpf_remove() does, so that the event task cannot be requeued and the
+vports are destroyed while the mailbox is still up; the first two
+patches keep the tx timestamp callback and the link event handler away
+from the state released on the way. so that an unresponsive control
+plane does not hold up a reboot for long, cap each transaction sent
+during the teardown at 500 ms instead of 60 s, through a new
+adapter->vc_xn_timeout_ms, and fail later synchronous ones at once after
+the first one times out. if the sw marker of one disabled tx queue does
+not arrive, the remaining queues of that vport do not wait for theirs,
+but the mailbox messages that follow are still sent: the device has just
+answered disable_queues. a control plane that dies at that point costs
+one marker timeout per vport and one mailbox timeout. the statistics
+task stops sending once idpf_remove_in_prog is set. a request it already
+has waiting, or a reset already running in the event task, keeps its own
+timeouts, as bounding those would need support in libie. if the function
+has already been reset, for instance a vf whose pf went down first,
+idpf_is_reset_detected() fails the messages without waiting.
+
+tested on two arm64 (64k pages) servers, each with two idpf pfs, with
+this series backported to a 6.17 kernel and the iommu translating: 20
+warm reboots without a fault. each pf's teardown took about 1.2 s for
+six mailbox transactions, with all 64 tx queue markers received; the
+slowest transaction, virtchnl2_op_dealloc_vectors, took about 300 ms.
+with the first tx queue marker treated as missing, the other 63 queues
+did not wait, all six transactions still completed, the teardown took
+about 2 s per pf, and 3 of 3 warm reboots were clean. with the driver
+made to skip sending the teardown messages, every reboot faulted again.">
+                    <h2><a class="contact-button" href="https://nvd.nist.gov/vuln/detail/CVE-2026-161600" target="_blank">CVE-2026-161600</a></h2>
+                    <p><span class="feed-label">Published:</span> 2026-12-29 06:19:32 CDT</p>
+                    <p><span class="feed-label">Severity:</span> <span class="status-offline">N/A</span></p>
+                    <p><span class="feed-label">CVSS Score:</span> N/A</p>
+                    <p>In the Linux kernel, the following vulnerability has been resolved:
+
+idpf: keep the mailbox up while tearing down vports on shutdown
+
+Since commit 4c9106f4906a ("idpf: fix adapter NULL pointer dereference
+on reboot"), idpf_shutdown() calls idpf_vc_core_deinit() directly instead
+of idpf_remove(), so IDPF_REMOVE_IN_PROG is not set on shutdown.
+idpf_vc_core_deinit() uses that flag to decide when to shut the virtchnl
+transaction manager down. Without it, libie_ctlq_xn_shutdown() runs
+before idpf_deinit_task() tears the vports down, so every message sent
+during that teardown (disable vport, disable queues, destroy vport)
+fails at once, and the device is never told that the vports are gone.
+
+A reset should clear that state, but on the system where this was found
+the device kept the queues enabled across a warm reboot. The first queue
+reconfiguration in the next kernel (udev setting the MTU) sends
+VIRTCHNL2_OP_DEL_QUEUES, and the device then writes SW_MARKER TX
+completions to the previous kernel's completion rings. With the IOMMU
+translating, those writes fault about 19 s into every such boot:
+
+  arm-smmu-v3 arm-smmu-v3.12.auto: event: F_TRANSLATION client: 0006:01:00.0 sid: 0x30100 ssid: 0x0 iova: 0x3ef60840 ipa: 0x0
+
+In IOMMU pass-through mode they corrupt pages the new kernel has reused.
+
+Set IDPF_REMOVE_IN_PROG at the start of idpf_shutdown(), as
+idpf_remove() does, so that the event task cannot be requeued and the
+vports are destroyed while the mailbox is still up; the first two
+patches keep the Tx timestamp callback and the link event handler away
+from the state released on the way. So that an unresponsive control
+plane does not hold up a reboot for long, cap each transaction sent
+during the teardown at 500 ms instead of 60 s, through a new
+adapter->vc_xn_timeout_ms, and fail later synchronous ones at once after
+the first one times out. If the SW marker of one disabled Tx queue does
+not arrive, the remaining queues of that vport do not wait for theirs,
+but the mailbox messages that follow are still sent: the device has just
+answered DISABLE_QUEUES. A control plane that dies at that point costs
+one marker timeout per vport and one mailbox timeout. The statistics
+task stops sending once IDPF_REMOVE_IN_PROG is set. A request it already
+has waiting, or a reset already running in the event task, keeps its own
+timeouts, as bounding those would need support in libie. If the function
+has already been reset, for instance a VF whose PF went down first,
+idpf_is_reset_detected() fails the messages without waiting.
+
+Tested on two arm64 (64K pages) servers, each with two idpf PFs, with
+this series backported to a 6.17 kernel and the IOMMU translating: 20
+warm reboots without a fault. Each PF's teardown took about 1.2 s for
+six mailbox transactions, with all 64 Tx queue markers received; the
+slowest transaction, VIRTCHNL2_OP_DEALLOC_VECTORS, took about 300 ms.
+With the first Tx queue marker treated as missing, the other 63 queues
+did not wait, all six transactions still completed, the teardown took
+about 2 s per PF, and 3 of 3 warm reboots were clean. With the driver
+made to skip sending the teardown messages, every reboot faulted again.</p>
                 </div>
         
             </div>
